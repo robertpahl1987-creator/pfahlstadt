@@ -209,7 +209,7 @@ namespace Pfahlstadt
             var gulls = new GameObject("Möwen").transform;
             for (int i = 0; i < 7; i++) Gull.Create(gulls);
 
-            villagerRoot = new GameObject("Siedler").transform;
+            villagerRoot = new GameObject("Gangster").transform;
 
             // Auswahlrahmen
             selRoot = new GameObject("Auswahl").transform;
@@ -363,7 +363,7 @@ namespace Pfahlstadt
 
         static GameObject DefenseTower(Transform parent, int level)
         {
-            var r = new GameObject("Abwehrturm").transform;
+            var r = new GameObject("Wachposten").transform;
             r.SetParent(parent, false);
             var stone = MatLib.Lit(new Color(0.5f, 0.49f, 0.47f), 0.15f);
             float h = 4f + 0.2f * level;

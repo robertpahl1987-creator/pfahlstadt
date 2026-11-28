@@ -20,7 +20,7 @@ namespace Pfahlstadt
         {
             var o = Online.I;
             y = Sub(y, "Spielstand");
-            y = Txt(y, $"Tag {c.S.days} · {c.S.survivors} Siedler · Gezeitenturm Stufe {c.TowerLevel}", stSmall);
+            y = Txt(y, $"Tag {c.S.days} · {c.S.survivors} Gangster · Haus des Bosses Stufe {c.TowerLevel}", stSmall);
             if (Btn(new Rect(0, y, W, 66), "<b>Jetzt speichern</b>")) { c.Save(); c.Msg("Spielstand gespeichert."); }
             y += 74f;
             y = Txt(y, "Das Spiel speichert außerdem automatisch.", stTiny);
@@ -74,7 +74,7 @@ namespace Pfahlstadt
             y = Sub(y, "Steuerung");
             y = Txt(y, "• Ein Finger ziehen: Karte verschieben\n• Zwei Finger auseinander/zusammen: zoomen\n• Zwei Finger im Kreis: Ansicht drehen\n• Antippen: Bauplatz oder Gebäude wählen", stSmall);
             y = Sub(y, "Tipps");
-            y = Txt(y, "• Wattwandern geht nur bei Ebbe.\n• Muscheln wachsen bei Ebbe, Taucher arbeiten bei Flut, Regenfänger lieben Stürme.\n• Halte den Abstand zwischen Wasser und Deck positiv – sonst wird es nass.\n• Zu wenig Essen oder Wasser macht Siedler krank. Achte auf die Warnungen oben.", stSmall);
+            y = Txt(y, "• Beutezüge gehen nur, wenn es ruhig ist.\n• Restaurants laufen bei Ruhe, der Schmugglerhafen bei Razzien, Tankstellen bei Großrazzien.\n• Halte die Tarnung über der Fahndung – sonst durchsucht die Polizei deine Betriebe.\n• Zu wenig Essen oder Wasser macht Gangster krank. Achte auf die Warnungen oben.", stSmall);
             return y;
         }
     }

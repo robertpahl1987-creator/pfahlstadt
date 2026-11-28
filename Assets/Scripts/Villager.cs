@@ -21,7 +21,7 @@ namespace Pfahlstadt
 
         public static Villager Create(Transform parent)
         {
-            var go = new GameObject("Siedler");
+            var go = new GameObject("Gangster");
             go.transform.SetParent(parent, false);
             var v = go.AddComponent<Villager>();
             v.Build();

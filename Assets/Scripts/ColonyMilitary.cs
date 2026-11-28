@@ -122,10 +122,10 @@ namespace Pfahlstadt
         public static readonly string[] SeasonNames = { "Frühling", "Sommer", "Herbst", "Winter" };
         public static readonly string[] SeasonTexts =
         {
-            "Regenfänger +20 %, Verwundete heilen schneller",
-            "Muscheln +15 %, Badegäste kaufen Muscheln gegen Altmetall",
-            "Treibholz +25 %, häufiger Sturmfluten",
-            "Eisgang: Muscheln −20 %, Wattwanderungen dauern länger und sind gefährlich",
+            "Tankstelle +20 %, Verwundete heilen schneller",
+            "Essen +15 %, Touristen kaufen Essen gegen Waffen",
+            "Bargeld +25 %, häufiger Großrazzien",
+            "Glatteis: Essen −20 %, Beutezüge dauern länger und sind gefährlich",
         };
         static readonly DateTime SeasonEpoch = new DateTime(2026, 11, 23, 0, 0, 0, DateTimeKind.Utc);
         public static int SeasonIdx
@@ -154,7 +154,7 @@ namespace Pfahlstadt
             S2.summerT = 180f + Random.value * 120f;
             float mu = Mathf.Round(Mathf.Min(S.res[1] * 0.05f, 40 + 10 * TowerLevel)), me = Mathf.Round(mu * 0.6f);
             S.res[1] -= mu; AddRes(3, me);
-            Msg($"Sommer: Badegäste kaufen {mu} Muscheln und zahlen {me} Altmetall.");
+            Msg($"Sommer: Touristen kaufen {mu} Essen und zahlen {me} Waffen.");
         }
 
         // ---------- Truppen ----------
@@ -205,7 +205,7 @@ namespace Pfahlstadt
         public int Queued { get { int n = 0; foreach (var q in S2.train) n += q.n; return n; } }
         public string TrainBlocker(int u, int n)
         {
-            if (Levels(BType.Kaserne) <= 0) return "Erst eine Kaserne bauen";
+            if (Levels(BType.Kaserne) <= 0) return "Erst eine Trainingshalle bauen";
             if (Levels(Units.All[u].Building) <= 0) return $"Erst {Defs.Get(Units.All[u].Building).Name} bauen";
             if (Queued + n > TrainSlots) return $"Schlange voll (max. {TrainSlots})";
             if (!CanAfford(Units.CostOf(u, n))) return "Zu wenig Rohstoffe";
@@ -243,7 +243,7 @@ namespace Pfahlstadt
             var w = Units.Scale(u, f);
             if (Units.Sum(w) > room) w = Units.Scale(w, room / (float)Units.Sum(w));
             S2.wounded = Units.Add(S2.wounded, w);
-            if (Units.Sum(w) > 0) Msg($"{Units.Sum(w)} Verwundete im Lazarett.");
+            if (Units.Sum(w) > 0) Msg($"{Units.Sum(w)} Verwundete in der Privatklinik.");
         }
         void HealTick(float dt)
         {
@@ -281,7 +281,7 @@ namespace Pfahlstadt
             {
                 float before = s.raidTimer;
                 s.raidTimer -= dt;
-                if (before >= 30f && s.raidTimer < 30f) Msg("Späher melden: Piratenboote nähern sich der Stadt!");
+                if (before >= 30f && s.raidTimer < 30f) Msg("Späher melden: Eine Rivalenbande ist auf dem Weg in dein Revier!");
                 if (s.raidTimer <= 0f) Raid();
             }
         }
@@ -297,14 +297,14 @@ namespace Pfahlstadt
             float def = (Defense + troopPart * (fm - 1f)) * (0.85f + Random.value * 0.3f);
             int n = Mathf.Max(4, Mathf.RoundToInt(str / 8f));
             int[] pu = { Mathf.RoundToInt(n * 0.3f), Mathf.RoundToInt(n * 0.1f), Mathf.RoundToInt(n * 0.35f), Mathf.RoundToInt(n * 0.1f), Mathf.RoundToInt(n * 0.15f) };
-            var rp = new Replay { an = "Piraten", au = pu, dn = string.IsNullOrEmpty(s.playerName) ? "Pfahlstadt" : s.playerName, du = Units.Copy(s.troops), def = Defense, df = Units.Copy(s.formation), tide = TideNow, raid = true };
+            var rp = new Replay { an = "Banditen", au = pu, dn = string.IsNullOrEmpty(s.playerName) ? "Dein Revier" : s.playerName, du = Units.Copy(s.troops), def = Defense, df = Units.Copy(s.formation), tide = TideNow, raid = true };
             if (def > str)
             {
                 float loss = Mathf.Min(0.8f, Mathf.Pow(str / def, 1.3f) * 0.5f);
                 var lost = Units.Scale(s.troops, loss);
                 rp.win = false; rp.al = pu; rp.dl = lost;
                 s.troops = Units.Sub(s.troops, lost); AddWounded(lost);
-                Report($"Piratenüberfall abgewehrt! (Stärke {Mathf.RoundToInt(str)} gegen {Mathf.RoundToInt(def)}) Verluste: {Units.Text(lost)}.", true, rp);
+                Report($"Überfall abgewehrt! (Stärke {Mathf.RoundToInt(str)} gegen {Mathf.RoundToInt(def)}) Verluste: {Units.Text(lost)}.", true, rp);
             }
             else
             {
@@ -315,7 +315,7 @@ namespace Pfahlstadt
                 rp.win = true; rp.al = Units.Scale(pu, 0.3f); rp.dl = lost;
                 AddWounded(lost);
                 s.troops = keep;
-                Report($"Piraten haben die Stadt geplündert! (Stärke {Mathf.RoundToInt(str)} gegen {Mathf.RoundToInt(def)}) Verloren: {lostRes[0]} Holz, {lostRes[1]} Muscheln, {lostRes[2]} Wasser, {lostRes[3]} Altmetall.", false, rp);
+                Report($"Banditen haben dein Revier geplündert! (Stärke {Mathf.RoundToInt(str)} gegen {Mathf.RoundToInt(def)}) Verloren: {lostRes[0]} Bargeld, {lostRes[1]} Essen, {lostRes[2]} Benzin, {lostRes[3]} Waffen.", false, rp);
             }
         }
 

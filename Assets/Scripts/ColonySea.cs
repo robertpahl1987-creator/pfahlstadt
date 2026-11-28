@@ -8,8 +8,8 @@ namespace Pfahlstadt
     /// Seekarte offline: Pirateninseln erobern, Märsche, Späher, Gegenangriffe – und Piratenschiffe (Bots)
     public partial class Colony
     {
-        static readonly string[] TerrNames = { "Möwenbank", "Krabbensand", "Seehundsplate", "Bernsteinriff", "Nebelhallig", "Priel-Insel", "Austernbank", "Sturmwarft",
-            "Robbeneck", "Muschelplate", "Tangfeld", "Dünenhallig", "Schlickwall", "Wrackbucht", "Leuchtsand", "Graue Plate", "Salzwiese", "Kormoranriff" };
+        static readonly string[] TerrNames = { "Hafenviertel", "Klein-Italien", "Altstadt", "Bahnhofsviertel", "Fischmarkt", "Theaterviertel", "Schlachthof", "Westend",
+            "Ziegelei", "Brauereiviertel", "Chinatown", "Speicherstadt", "Rotlichtgasse", "Kanalufer", "Goldküste", "Gaswerk", "Rennbahn", "Nordbahnhof" };
         static readonly string[] TerrKinds = { "Sandbank", "Hallig", "Riff" };
 
         static List<Terr> MakeTerritories()
@@ -50,8 +50,8 @@ namespace Pfahlstadt
 
         public string ScoutBlocker()
         {
-            if (Levels(BType.Wachturm) <= 0) return "Späher brauchen einen Wachturm";
-            if (S.res[1] < 40 || S.res[3] < 20) return "Späher kosten 40 Muscheln und 20 Altmetall";
+            if (Levels(BType.Wachturm) <= 0) return "Späher brauchen einen Späherposten";
+            if (S.res[1] < 40 || S.res[3] < 20) return "Späher kosten 40 Essen und 20 Waffen";
             return null;
         }
         public void PayScout() { S.res[1] -= 40; S.res[3] -= 20; }
@@ -116,7 +116,7 @@ namespace Pfahlstadt
                 AddWounded(lost);
                 t.pirates = Mathf.Max(Mathf.Round(t.bas * 0.3f), Mathf.Round(t.pirates - att * 0.5f));
                 if (Units.Sum(rest) > 0) { float tt = TravelTime(t) * Units.SpeedFactor(rest); S2.marches.Add(new March { target = t.id, u = rest, left = tt, total = tt, phase = "back", kind = "return" }); }
-                Report($"Niederlage bei {t.name}. Verluste: {Units.Text(lost)}. Die Piraten sind geschwächt.", false);
+                Report($"Niederlage bei {t.name}. Verluste: {Units.Text(lost)}. Die Banditen sind geschwächt.", false);
             }
         }
 
@@ -130,8 +130,8 @@ namespace Pfahlstadt
                 if (m.left > 0) continue;
                 s.marches.RemoveAt(i);
                 var t = s.terr[Mathf.Clamp(m.target, 0, s.terr.Count - 1)];
-                if (m.kind == "scout") { Report($"Späherbericht {t.name}: {(t.owner == 1 ? "deine Besatzung " + Units.Text(t.gu) : "Piraten mit Stärke " + Mathf.RoundToInt(t.pirates))}. Gezeiten jetzt: {Units.TideName[TideNow + 1]}.", true); continue; }
-                if (m.phase == "back") { s.troops = Units.Add(s.troops, m.u); Msg($"{Units.Sum(m.u)} Krieger sind heimgekehrt."); }
+                if (m.kind == "scout") { Report($"Späherbericht {t.name}: {(t.owner == 1 ? "deine Besatzung " + Units.Text(t.gu) : "Banditen mit Stärke " + Mathf.RoundToInt(t.pirates))}. Lage jetzt: {Units.TideName[TideNow + 1]}.", true); continue; }
+                if (m.phase == "back") { s.troops = Units.Add(s.troops, m.u); Msg($"{Units.Sum(m.u)} Kämpfer sind heimgekehrt."); }
                 else if (t.owner == 1) { t.gu = Units.Add(t.gu, m.u); Msg($"Verstärkung in {t.name} angekommen."); }
                 else Battle(m, t);
             }
@@ -151,17 +151,17 @@ namespace Pfahlstadt
             {
                 var lost = Units.Scale(tt2.gu, Mathf.Min(0.9f, Mathf.Pow(str / def, 1.3f) * 0.5f));
                 tt2.gu = Units.Sub(tt2.gu, lost); AddWounded(lost);
-                Report($"Piraten griffen {tt2.name} an und wurden zurückgeschlagen! Verluste: {Units.Text(lost)}.", true);
+                Report($"Banditen griffen {tt2.name} an und wurden zurückgeschlagen! Verluste: {Units.Text(lost)}.", true);
             }
             else
             {
                 tt2.owner = 0; tt2.gu = Units.Zero(); tt2.pirates = tt2.bas;
-                Report($"{tt2.name} ist an die Piraten gefallen! Die Besatzung ist verloren.", false);
+                Report($"{tt2.name} ist an die Banditen gefallen! Die Besatzung ist verloren.", false);
             }
         }
 
         // ================= Piratenschiffe (Bots) =================
-        static readonly string[] ShipNames = { "Schwarze Möwe", "Rostiger Anker", "Seeteufel", "Krakenfaust", "Nebelhai", "Sturmkrähe", "Blutige Auster", "Wattwolf", "Grauer Hering", "Knochenkiel" };
+        static readonly string[] ShipNames = { "Die Schwarzen Hüte", "Rostige Ratten", "Die Nebelbrüder", "Eiserne Faust", "Die Haie", "Krähen-Bande", "Rote Handschuhe", "Die Wölfe", "Graue Mäntel", "Knochenbrecher" };
         public const int StamMax = 10;
         public const float StamSec = 1200f;
 
@@ -242,7 +242,7 @@ namespace Pfahlstadt
             float _;
             if (Stamina(out _) <= 0) return "Keine Ausdauer – alle 20 Minuten kommt ein Punkt zurück";
             var b = S2.bots.Find(x => x.id == id);
-            if (b == null) return "Schiff ist weg";
+            if (b == null) return "Bande ist weg";
             if (Units.Sum(u) <= 0) return "Keine Truppen ausgewählt";
             for (int i = 0; i < 5; i++) if (u[i] > S2.troops[i]) return "So viele Truppen hast du nicht zu Hause";
             foreach (var m in S2.botMarches) if (m.bot.id == id && m.phase == "out") return "Dorthin ist schon ein Trupp unterwegs";
@@ -258,7 +258,7 @@ namespace Pfahlstadt
             S2.stamN--;
             var copy = new Bot { id = b.id, level = b.level, name = b.name, dx = b.dx, dy = b.dy, u = Units.Copy(b.u) };
             S2.botMarches.Add(new BotMarch { bot = copy, u = Units.Copy(u), left = tt, total = tt, phase = "out", cap = cap, loot = CapLoot(cap) * FleetLoot(u) });
-            Msg($"Angriff auf das Piratenschiff „{b.name}“ (Stufe {b.level})!");
+            Msg($"Angriff auf das Rivalenbande „{b.name}“ (Stufe {b.level})!");
             return true;
         }
         void BotTick(float dt)
@@ -269,7 +269,7 @@ namespace Pfahlstadt
                 var m = s.botMarches[i];
                 m.left -= dt;
                 if (m.left > 0) continue;
-                if (m.phase == "back") { s.troops = Units.Add(s.troops, m.u); s.botMarches.RemoveAt(i); Msg($"{Units.Sum(m.u)} Krieger sind vom Piratenschiff zurück."); continue; }
+                if (m.phase == "back") { s.troops = Units.Add(s.troops, m.u); s.botMarches.RemoveAt(i); Msg($"{Units.Sum(m.u)} Kämpfer sind vom Rivalenbande zurück."); continue; }
                 BotFight(m);
                 if (Units.Sum(m.u) <= 0) s.botMarches.Remove(m);
             }
@@ -296,12 +296,12 @@ namespace Pfahlstadt
                 QuestEvent(Stat.Bot, 1);
                 QuestEvent(Stat.Win, 1);
                 var rs = new List<string>(); for (int i = 0; i < 4; i++) if (res[i] > 0) rs.Add($"{res[i]} {Defs.ResNames[i]}");
-                Report($"„{b.name}“ (Stufe {b.level}) versenkt! Beute: {ItemText(items)} · {(big ? 3 : 1)} Abzeichen · {ore} Schmiedeeisen{(rs.Count > 0 ? " · " + string.Join(", ", rs) : "")}{(Units.Sum(u) > 0 ? " · Überläufer: " + Units.Text(u) : "")}. Verluste: {Units.Text(lost)}.", true);
+                Report($"„{b.name}“ (Stufe {b.level}) zerschlagen! Beute: {ItemText(items)} · {(big ? 3 : 1)} Abzeichen · {ore} Schmiedeeisen{(rs.Count > 0 ? " · " + string.Join(", ", rs) : "")}{(Units.Sum(u) > 0 ? " · Überläufer: " + Units.Text(u) : "")}. Verluste: {Units.Text(lost)}.", true);
             }
             else
             {
                 lost = Units.Scale(m.u, 0.55f);
-                Report($"Angriff auf „{b.name}“ (Stufe {b.level}) gescheitert. Verluste: {Units.Text(lost)}. Tipp: Krieger wählen, die gegen die Mannschaft stark sind.", false);
+                Report($"Angriff auf „{b.name}“ (Stufe {b.level}) gescheitert. Verluste: {Units.Text(lost)}. Tipp: Kämpfer wählen, die gegen die Mannschaft stark sind.", false);
             }
             AddWounded(lost);
             m.u = Units.Sub(m.u, lost);

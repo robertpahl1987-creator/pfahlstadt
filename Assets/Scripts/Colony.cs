@@ -102,19 +102,19 @@ namespace Pfahlstadt
                 {
                     S.stormLeft = 0f;
                     S.stormTimer = Random.Range(300f, 480f);
-                    Msg("Die Sturmflut zieht ab.");
+                    Msg("Die Großrazzia zieht ab.");
                 }
             }
             else
             {
                 float before = S.stormTimer;
                 S.stormTimer -= dt;
-                if (before >= 30f && S.stormTimer < 30f) Msg("Warnung: Eine Sturmflut zieht auf!");
-                if (S.stormTimer <= 0f) { S.stormLeft = StormDuration; Msg("STURMFLUT! Das Wasser steigt!"); }
+                if (before >= 30f && S.stormTimer < 30f) Msg("Warnung: Eine Großrazzia zieht auf!");
+                if (S.stormTimer <= 0f) { S.stormLeft = StormDuration; Msg("GROSSRAZZIA! Die Polizei macht Ernst!"); }
             }
 
             UpdateWater();
-            if (wasBurning && !BeaconBurning && S.beaconOn) Msg("Kein Holz mehr – das Leuchtfeuer erlischt!");
+            if (wasBurning && !BeaconBurning && S.beaconOn) Msg("Kein Bargeld mehr – die Anwerbung stoppt!");
             wasBurning = BeaconBurning;
 
             ApplyRates(ComputeRates(false), dt);
@@ -227,7 +227,7 @@ namespace Pfahlstadt
                 {
                     p.buildLeft = 0f;
                     p.level++;
-                    if (i == 0) Msg($"Gezeitenturm Stufe {p.level}: Die Stadt steht jetzt auf {DeckFor(p.level):0.00} m!");
+                    if (i == 0) Msg($"Haus des Bosses Stufe {p.level}: Tarnung deines Reviers jetzt {DeckFor(p.level) * 10f:0}!");
                     else Msg($"{Defs.Get(p.type).Name} Stufe {p.level} fertig!");
                 }
             }
@@ -259,7 +259,7 @@ namespace Pfahlstadt
                     S.deathProg = 0f;
                     S.sick--;
                     S.survivors--;
-                    Msg("Ein Siedler hat es nicht geschafft …");
+                    Msg("Ein Gangster hat es nicht geschafft …");
                 }
             }
 
@@ -277,7 +277,7 @@ namespace Pfahlstadt
             if (S.survivors < Capacity && !wet && !starving && BeaconBurning && RatePerMin[(int)Res.Muscheln] > 4f && RatePerMin[(int)Res.Wasser] > 3.5f)
             {
                 S.arriveProg += dt / 25f;
-                if (S.arriveProg >= 1f) { S.arriveProg = 0f; S.survivors++; Msg("Ein Boot legt an: Ein neuer Siedler!"); }
+                if (S.arriveProg >= 1f) { S.arriveProg = 0f; S.survivors++; Msg("Ein neuer Gangster schließt sich an!"); }
             }
         }
 
@@ -288,7 +288,7 @@ namespace Pfahlstadt
             if (!S.expeditionSurprised && WaterLevel > 2.0f)
             {
                 S.expeditionSurprised = true;
-                Msg("Die Flut kommt! Die Wattwanderer müssen umkehren …");
+                Msg("Die Razzia kommt! Die Beutezügler müssen umkehren …");
             }
             if (S.expeditionLeft <= 0f) { S.expeditionLeft = 0f; FinishExpedition(); }
         }
@@ -318,8 +318,8 @@ namespace Pfahlstadt
             if (plot == 0 || t == BType.Gezeitenturm) return "Nicht möglich";
             if (S.plots[plot].type >= 0) return "Platz belegt";
             if (Defs.Layout[plot] != (int)t) return "Dieser Platz ist für: " + Defs.Get(Defs.Layout[plot]).Name;
-            if (plot >= Defs.Towers && plot < Defs.Dam && Levels(BType.Festungsmauer) <= 0) return "Erst die Festungsmauer bauen";
-            if (plot >= Defs.Inner && plot < Defs.Ring3 && TowerLevel < Defs.OuterLevel) return $"Äußerer Ring ab Gezeitenturm Stufe {Defs.OuterLevel}";
+            if (plot >= Defs.Towers && plot < Defs.Dam && Levels(BType.Festungsmauer) <= 0) return "Erst die Reviermauer bauen";
+            if (plot >= Defs.Inner && plot < Defs.Ring3 && TowerLevel < Defs.OuterLevel) return $"Äußerer Ring ab Haus des Bosses Stufe {Defs.OuterLevel}";
             if (plot >= Defs.Ring3 && plot < Defs.Wall && BuiltCount < Ring3Needed(plot)) return $"Gelände zu klein: noch {Ring3Needed(plot) - BuiltCount} Gebäude bauen";
             if (ActiveBuilds >= MaxBuilds) return "Alle Bautrupps beschäftigt";
             if (!CanAfford(Defs.Get(t).CostFor(1))) return "Zu wenig Rohstoffe";
@@ -347,7 +347,7 @@ namespace Pfahlstadt
             var d = Defs.Get(p.type);
             if (p.buildLeft > 0f) return "Wird gerade gebaut";
             if (p.level >= d.MaxLevel) return "Maximale Stufe";
-            if (plot != 0 && p.level + 1 > TowerLevel) return $"Erst Gezeitenturm auf Stufe {p.level + 1}";
+            if (plot != 0 && p.level + 1 > TowerLevel) return $"Erst Haus des Bosses auf Stufe {p.level + 1}";
             if (ActiveBuilds >= MaxBuilds) return "Alle Bautrupps beschäftigt";
             if (!CanAfford(d.CostFor(p.level + 1))) return "Zu wenig Rohstoffe";
             return null;
@@ -377,16 +377,16 @@ namespace Pfahlstadt
         public void ToggleBeacon()
         {
             S.beaconOn = !S.beaconOn;
-            Msg(S.beaconOn ? "Leuchtfeuer entzündet." : "Leuchtfeuer gelöscht – Holz wird gespart, aber keine Boote finden her.");
+            Msg(S.beaconOn ? "Anwerbung läuft – neue Gangster kommen." : "Anwerbung gestoppt – Bargeld wird gespart, aber niemand Neues kommt.");
             wasBurning = BeaconBurning;
         }
 
         public string ExpeditionBlocker()
         {
             if (S.expeditionLeft > 0f) return "Unterwegs";
-            if (WaterLevel > EbbLimit) return "Wartet auf Ebbe";
+            if (WaterLevel > EbbLimit) return "Wartet auf Ruhe";
             if (Healthy < 2) return "Zu wenig Gesunde";
-            if (S.res[(int)Res.Muscheln] < ExpeditionFood) return "Zu wenig Muscheln";
+            if (S.res[(int)Res.Muscheln] < ExpeditionFood) return "Zu wenig Essen";
             return null;
         }
 
@@ -396,7 +396,7 @@ namespace Pfahlstadt
             S.res[(int)Res.Muscheln] -= ExpeditionFood;
             S.expeditionLeft = ExpeditionTime * (SeasonIdx == 3 ? 1.5f : 1f);
             S.expeditionSurprised = false;
-            Msg("Eine Gruppe wandert ins Watt hinaus.");
+            Msg("Eine Gruppe wandert in die Hinterhöfe hinaus.");
             return true;
         }
 
@@ -408,7 +408,7 @@ namespace Pfahlstadt
             float metall = Mathf.Round(Random.Range(6f, 22f) * m);
             AddRes(0, holz); AddRes(1, musch); AddRes(3, metall);
             QuestEvent(Stat.Exp, 1);
-            Msg($"Wattwanderung zurück: +{holz} Holz, +{musch} Muscheln, +{metall} Altmetall");
+            Msg($"Beutezug zurück: +{holz} Bargeld, +{musch} Essen, +{metall} Waffen");
             if (!S.expeditionSurprised && Random.value < 0.3f && S.survivors < Capacity)
             {
                 S.survivors++;
@@ -439,7 +439,7 @@ namespace Pfahlstadt
             else
             {
                 EnsureExtra();
-                Msg("Willkommen zurück in der Pfahlstadt!");
+                Msg("Willkommen zurück, Boss!");
                 CatchUpOffline();
             }
             UpdateWater();
@@ -476,7 +476,7 @@ namespace Pfahlstadt
             S2.playerName = keepName;
             EnsureExtra();
             Log.Clear();
-            Msg("Willkommen in der Pfahlstadt! Bau den Gezeitenturm aus, bevor die große Flut kommt.");
+            Msg("Willkommen in der Unterwelt! Bau das Haus des Bosses aus, bevor die große Razzia kommt.");
             Save();
         }
 

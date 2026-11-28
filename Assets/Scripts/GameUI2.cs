@@ -82,17 +82,17 @@ namespace Pfahlstadt
             float x = VW / 2f - 352f, w = 704f, y0 = top + 166f, y1 = VH - bottom - 128f;
             var r = Panel(new Rect(x, y0, w, y1 - y0));
             bool on = Online.I != null && Online.I.Active;
-            string title = panel == "troops" ? "Truppen" : panel == "map" ? "Seekarte" : panel == "rewards" ? "Belohnungen" : panel == "ally" ? "Allianz" : panel == "admin" ? "Spielleiter" : panel == "acc" ? "Online & Konto" : panel == "set" ? "Menü" : "Stadt";
+            string title = panel == "troops" ? "Truppen" : panel == "map" ? "Stadtkarte" : panel == "rewards" ? "Belohnungen" : panel == "ally" ? "Familie" : panel == "admin" ? "Spielleiter" : panel == "acc" ? "Online & Konto" : panel == "set" ? "Menü" : "Stadt";
             if (Header(r, title)) { panel = null; return; }
             float ty = r.y + 70f;
-            string[][] tabs = panel == "troops" ? (on ? new[] { new[] { "train", "Truppen" }, new[] { "form", "Aufst." }, new[] { "caps", "Kapitäne" }, new[] { "laz", "Lazarett" }, new[] { "arena", "Arena" }, new[] { "rep", "Berichte" } }
-                    : new[] { new[] { "train", "Truppen" }, new[] { "form", "Aufstellung" }, new[] { "caps", "Kapitäne" }, new[] { "laz", "Lazarett" }, new[] { "rep", "Berichte" } })
-                : panel == "ally" ? (on && Online.I.InAlliance ? new[] { new[] { "main", "Allianz" }, new[] { "help", "Hilfe" }, new[] { "garr", "Burg" }, new[] { "res", "Forschung" }, new[] { "war", "Krieg" }, new[] { "rally", "Sammeln" } } : new string[0][])
+            string[][] tabs = panel == "troops" ? (on ? new[] { new[] { "train", "Truppen" }, new[] { "form", "Aufst." }, new[] { "caps", "Capos" }, new[] { "laz", "Klinik" }, new[] { "arena", "Arena" }, new[] { "rep", "Berichte" } }
+                    : new[] { new[] { "train", "Truppen" }, new[] { "form", "Aufstellung" }, new[] { "caps", "Capos" }, new[] { "laz", "Klinik" }, new[] { "rep", "Berichte" } })
+                : panel == "ally" ? (on && Online.I.InAlliance ? new[] { new[] { "main", "Familie" }, new[] { "help", "Hilfe" }, new[] { "garr", "Sitz" }, new[] { "res", "Forschung" }, new[] { "war", "Krieg" }, new[] { "rally", "Sammeln" } } : new string[0][])
                 : panel == "set" ? new[] { new[] { "game", "Spiel" }, new[] { "gfx", "Grafik" }, new[] { "acc", "Konto" }, new[] { "help", "Hilfe" } }
                 : panel == "admin" ? new[] { new[] { "msg", "Nachricht" }, new[] { "codes", "Codes" }, new[] { "players", "Spieler" }, new[] { "av", "Bilder" } }
                 : panel == "rewards" ? new[] { new[] { "daily", "Täglich" }, new[] { "quest", "Aufgaben" }, new[] { "pass", "Pass" }, new[] { "vip", "VIP" }, new[] { "items", "Lager" }, new[] { "ach", "Erfolge" } }
-                : panel == "city" ? (on ? new[] { new[] { "tech", "Forschung" }, new[] { "yard", "Werft" }, new[] { "trade", "Händler" }, new[] { "queue", "Schlange" }, new[] { "rank", "Rang" }, new[] { "season", "Saison" } }
-                    : new[] { new[] { "tech", "Forschung" }, new[] { "yard", "Werft" }, new[] { "trade", "Händler" }, new[] { "queue", "Schlange" }, new[] { "season", "Saison" } })
+                : panel == "city" ? (on ? new[] { new[] { "tech", "Forschung" }, new[] { "yard", "Autos" }, new[] { "trade", "Hehler" }, new[] { "queue", "Schlange" }, new[] { "rank", "Rang" }, new[] { "season", "Saison" } }
+                    : new[] { new[] { "tech", "Forschung" }, new[] { "yard", "Autos" }, new[] { "trade", "Hehler" }, new[] { "queue", "Schlange" }, new[] { "season", "Saison" } })
                 : new string[0][];
             if (tabs.Length > 0)
             {
@@ -196,8 +196,8 @@ namespace Pfahlstadt
         {
             var s = c.S2;
             y = Txt(y, $"Zu Hause: <b>{Units.Text(s.troops)}</b>", st);
-            y = Txt(y, $"Unterwegs: {Units.Text(c.TroopsAway)}   ·   Verteidigung <b>{c.Defense}</b>   ·   Unterhalt {c.Upkeep:0.#} Muscheln/min", stSmall);
-            if (c.Levels(BType.Kaserne) <= 0) y = Txt(y, "<color=#FF8A8A>Ohne Kaserne keine Ausbildung. Bau zuerst die Kaserne.</color>", stSmall);
+            y = Txt(y, $"Unterwegs: {Units.Text(c.TroopsAway)}   ·   Verteidigung <b>{c.Defense}</b>   ·   Unterhalt {c.Upkeep:0.#} Essen/min", stSmall);
+            if (c.Levels(BType.Kaserne) <= 0) y = Txt(y, "<color=#FF8A8A>Ohne Trainingshalle keine Ausbildung. Bau zuerst die Trainingshalle.</color>", stSmall);
             else
             {
                 y = Txt(y, $"Ausbildungsschlange: {c.Queued}/{c.TrainSlots}", stSmall);
@@ -238,7 +238,7 @@ namespace Pfahlstadt
         float FormTab(Colony c, float y)
         {
             var f = c.S2.formation; float m = Units.FormMul(f);
-            y = Txt(y, "Lege fest, wo deine Verteidiger stehen, wenn Piraten oder andere Spieler angreifen.", stSmall);
+            y = Txt(y, "Lege fest, wo deine Verteidiger stehen, wenn Banditen oder andere Spieler angreifen.", stSmall);
             y = Txt(y, $"Aufstellungs-Bonus: <b><color={(m >= 1.1f ? "#8EF0A0" : m >= 1f ? "#FFD27A" : "#FF7A7A")}>{Pct(m - 1)}</color></b> auf die Kampfkraft deiner Verteidiger", st);
             for (int row = 2; row >= 0; row--)
             {
@@ -259,7 +259,7 @@ namespace Pfahlstadt
             y = Sub(y, "Schnellwahl");
             for (int k = 0; k < 3; k++) if (Btn(new Rect(k * (W / 3f), y, W / 3f - 8, 60), Units.FormNames[k])) c.SetFormation(k);
             y += 70f;
-            y = Txt(y, "Schildwachen vorne fangen die Angreifer ab (+6 %). Harpuniere und Schleuderer hinten schießen geschützt (je +4 %, vorne −4 %). Enterer in der Mitte springen ein, wo es brennt (+3 %).", stTiny);
+            y = Txt(y, "Türsteher vorne fangen die Angreifer ab (+6 %). Schützen und Brecher hinten schießen geschützt (je +4 %, vorne −4 %). Schläger in der Mitte springen ein, wo es brennt (+3 %).", stTiny);
             return y;
         }
 
@@ -267,7 +267,7 @@ namespace Pfahlstadt
         {
             var s = c.S2;
             y = Txt(y, $"Kapitänsabzeichen: <b>{s.medals}</b>   ·   Schmiedeeisen: <b>{s.ore}</b>", st);
-            y = Txt(y, "Abzeichen gibt es für versenkte Piratenschiffe, die VIP-Truhe und den Pass. Ein Kapitän führt einen Trupp an und gibt ihm seinen Bonus.", stTiny);
+            y = Txt(y, "Abzeichen gibt es für besiegte Rivalenbanden, die VIP-Truhe und den Pass. Ein Capo führt einen Trupp an und gibt ihm seinen Bonus.", stTiny);
             for (int k = 0; k < 5; k++)
             {
                 var d = Prog.Captains[k]; int L = s.capLvl[k];
@@ -279,7 +279,7 @@ namespace Pfahlstadt
                 y += 118f;
             }
             y = Sub(y, "Schmiede (Ausrüstung)");
-            y = Txt(y, "Schmiedeeisen gibt es von Piratenschiffen, Schätzen im Watt, geräumten Wracks und Felsen.", stTiny);
+            y = Txt(y, "Schmiedeeisen gibt es von Rivalenbanden, Funden in den Hinterhöfen, geräumten Autowracks und Schutthaufen.", stTiny);
             for (int k = 0; k < 5; k++)
             {
                 if (s.capLvl[k] <= 0) continue;
@@ -289,7 +289,7 @@ namespace Pfahlstadt
                     int L = c.GearLv(k, g); string blk = c.GearBlocker(k, g);
                     Card(y, 84);
                     GUI.Label(new Rect(12, y + 4, W - 200, 30), $"{Prog.Gear[g].Name}  Stufe {L}/{Prog.GearMax}", st);
-                    GUI.Label(new Rect(12, y + 36, W - 200, 44), L < Prog.GearMax ? $"{Prog.Gear[g].Text} · nächste: {Colony.GearOre(L + 1)} Eisen, {Colony.GearMetal(L + 1)} Altmetall" : Prog.Gear[g].Text, stTiny);
+                    GUI.Label(new Rect(12, y + 36, W - 200, 44), L < Prog.GearMax ? $"{Prog.Gear[g].Text} · nächste: {Colony.GearOre(L + 1)} Eisen, {Colony.GearMetal(L + 1)} Waffen" : Prog.Gear[g].Text, stTiny);
                     if (L < Prog.GearMax && Btn(new Rect(W - 180, y + 12, 168, 60), L > 0 ? "Verbessern" : "Schmieden", blk == null)) { string e = c.Forge(k, g); if (e != null) c.Msg(e); }
                     y += 90f;
                 }
@@ -300,11 +300,11 @@ namespace Pfahlstadt
         float LazTab(Colony c, float y)
         {
             int L = c.Levels(BType.Lazarett);
-            if (L <= 0) return Txt(y, "Noch kein Lazarett. Mit Lazarett kommt ein Teil der gefallenen Krieger verwundet zurück und wird hier wieder gesund.", stSmall);
+            if (L <= 0) return Txt(y, "Noch kein Privatklinik. Mit Privatklinik kommt ein Teil der gefallenen Kämpfer verwundet zurück und wird hier wieder gesund.", stSmall);
             int w = Units.Sum(c.S2.wounded);
             y = Txt(y, $"Verwundete: <b>{w}</b> / {Colony.LazBeds(L)} Betten   ·   rettet {Mathf.RoundToInt(Mathf.Min(0.8f, Colony.LazSave(L) + c.M.Save) * 100)} % der Gefallenen", st);
             y = Txt(y, Units.Text(c.S2.wounded), stSmall);
-            y = Txt(y, $"Heilt etwa {L} Krieger je 8 Sekunden (kostet etwas Muscheln und Wasser).", stTiny);
+            y = Txt(y, $"Heilt etwa {L} Kämpfer je 8 Sekunden (kostet etwas Essen und Benzin).", stTiny);
             if (w > 0) { SpeedButtons(c, new Rect(0, y, W, 60), "heal", 0); y += 68f; }
             return y;
         }
@@ -384,7 +384,7 @@ namespace Pfahlstadt
             int L = c.VipLevel, pts = c.S2.vipPts;
             y = Txt(y, $"<b>VIP-Stufe {L}</b>   ·   {pts} Punkte" + (L < 10 ? $"   ·   nächste Stufe bei {Prog.VipPts[L + 1]}" : ""), st);
             if (L < 10) { Bar(new Rect(0, y, W, 16), (pts - Prog.VipPts[L]) / (float)(Prog.VipPts[L + 1] - Prog.VipPts[L]), new Color(1f, 0.8f, 0.3f)); y += 22f; }
-            y = Txt(y, "VIP-Punkte gibt es für die Tagesbelohnung, Aufgaben, den Pass, Schätze, Hindernisse und versenkte Piratenschiffe.", stTiny);
+            y = Txt(y, "VIP-Punkte gibt es für die Tagesbelohnung, Aufgaben, den Pass, Schätze, Hindernisse und besiegte Rivalenbanden.", stTiny);
             if (L >= 1)
             {
                 c.VipChest(out var res, out var items, out var medals);
@@ -406,7 +406,7 @@ namespace Pfahlstadt
             var s = c.S2;
             y = Txt(y, $"Kapitänsabzeichen: <b>{s.medals}</b>   ·   Schmiedeeisen: <b>{s.ore}</b>", st);
             y = Sub(y, "Beschleuniger");
-            y = Txt(y, "Einsetzen kannst du sie direkt beim Gebäude, bei der Ausbildung, im Lazarett, bei der Forschung, in der Werft und bei Märschen.", stTiny);
+            y = Txt(y, "Einsetzen kannst du sie direkt beim Gebäude, bei der Ausbildung, in der Privatklinik, bei der Forschung, in der Autowerkstatt und bei Märschen.", stTiny);
             for (int i = 0; i < 5; i++) { Card(y, 50); GUI.Label(new Rect(12, y + 8, W - 24, 36), $"Beschleuniger {Items.Names[i]}:  <b>{s.items[i]}</b>", st); y += 56f; }
             return y;
         }
@@ -428,8 +428,8 @@ namespace Pfahlstadt
         float TechTab(Colony c, float y)
         {
             int ak = c.Levels(BType.Akademie);
-            if (ak <= 0) return Txt(y, "Für Forschung brauchst du die Seefahrer-Akademie (im dritten Ring).", stSmall);
-            y = Txt(y, $"Akademie Stufe {ak}: forscht {Mathf.RoundToInt(10 * (ak - 1))} % schneller. Höhere Forschungsstufen brauchen eine höhere Akademie.", stSmall);
+            if (ak <= 0) return Txt(y, "Für Forschung brauchst du die Büro des Consigliere (im dritten Ring).", stSmall);
+            y = Txt(y, $"Consigliere Stufe {ak}: forscht {Mathf.RoundToInt(10 * (ak - 1))} % schneller. Höhere Forschungsstufen brauchen eine höhere Consigliere.", stSmall);
             if (c.S2.researchIdx >= 0)
             {
                 y = Txt(y, $"Gerade: <b>{Prog.Tech[c.S2.researchIdx].Name}</b> · noch {Defs.Time(c.S2.researchLeft)}", st);
@@ -452,26 +452,26 @@ namespace Pfahlstadt
         float YardTab(Colony c, float y)
         {
             var s = c.S2;
-            if (c.Levels(BType.Werft) <= 0) return Txt(y, "Für Kutter brauchst du die Werft (im dritten Ring).", stSmall);
-            y = Txt(y, $"Kutter: <b>{s.boats}</b> / {c.MaxBoats}   ·   Platz für {s.boats * Prog.BoatCap} Krieger", st);
-            y = Txt(y, $"Passt ein Trupp komplett auf deine Flotte ({Prog.BoatCap} Krieger je Kutter), segelt er 25 % schneller und bringt 25 % mehr Beute heim.", stSmall);
+            if (c.Levels(BType.Werft) <= 0) return Txt(y, "Für Limousinen brauchst du die Autowerkstatt (im dritten Ring).", stSmall);
+            y = Txt(y, $"Limousinen: <b>{s.boats}</b> / {c.MaxBoats}   ·   Platz für {s.boats * Prog.BoatCap} Kämpfer", st);
+            y = Txt(y, $"Passt ein Trupp komplett in deinen Fuhrpark ({Prog.BoatCap} Kämpfer je Limousine), fährt er 25 % schneller und bringt 25 % mehr Beute heim.", stSmall);
             if (s.boatLeft > 0)
             {
-                y = Txt(y, $"Ein Kutter wird gebaut: noch {Defs.Time(s.boatLeft)}", st);
+                y = Txt(y, $"Ein Limousinen wird gebaut: noch {Defs.Time(s.boatLeft)}", st);
                 Bar(new Rect(0, y, W, 16), 1 - s.boatLeft / Mathf.Max(1, s.boatTotal), new Color(0.4f, 0.85f, 1f)); y += 22f;
                 SpeedButtons(c, new Rect(0, y, W, 60), "boat", 0); y += 68f;
             }
             string blk = c.BoatBlocker();
             y = Txt(y, "Kosten: " + Res4(Prog.BoatCost) + (blk != null && blk != "Zu wenig Rohstoffe" ? $"   <color=#FF8A8A>{blk}</color>" : ""), stSmall);
-            if (Btn(new Rect(0, y, W, 66), "<b>Kutter bauen</b>", blk == null)) c.BuildBoat();
+            if (Btn(new Rect(0, y, W, 66), "<b>Limousinen bauen</b>", blk == null)) c.BuildBoat();
             return y + 74f;
         }
 
         float TradeTab(Colony c, float y)
         {
             var s = c.S2;
-            if (!c.TraderHere) return Txt(y, $"Kein Händler am Steg. Das nächste Händlerschiff kommt in etwa {Defs.Time(Mathf.Max(0, s.traderNext))}.", stSmall);
-            y = Txt(y, $"Das Händlerschiff legt in {Defs.Time(s.traderLeft)} wieder ab.", st);
+            if (!c.TraderHere) return Txt(y, $"Kein Hehler da. Der nächste kommt in etwa {Defs.Time(Mathf.Max(0, s.traderNext))}.", stSmall);
+            y = Txt(y, $"Das Hehler legt in {Defs.Time(s.traderLeft)} wieder ab.", st);
             for (int k = 0; k < s.offers.Count; k++)
             {
                 var o = s.offers[k];
@@ -511,8 +511,8 @@ namespace Pfahlstadt
             var s = c.S2;
             y = Txt(y, $"Macht: <b>{c.Power}</b>   ·   Verteidigung: {c.Defense}   ·   Gebäude: {c.CountBuilt()}", stSmall);
             y = Txt(y, $"Gewonnene Kämpfe: {s.stats[(int)Stat.Win]}   ·   Gesammelt: {s.stats[(int)Stat.Gather]}   ·   Gehandelt: {s.stats[(int)Stat.Trade]}", stSmall);
-            y = Txt(y, $"Piratenschiff-Stufe: {s.botLevel}   ·   Hindernisse geräumt: {s.obstCleared}", stSmall);
-            if (c.RaidIn >= 0) y = Txt(y, $"Nächster Piratenüberfall in etwa {Defs.Time(c.RaidIn)}", stSmall);
+            y = Txt(y, $"Rivalenbande-Stufe: {s.botLevel}   ·   Hindernisse geräumt: {s.obstCleared}", stSmall);
+            if (c.RaidIn >= 0) y = Txt(y, $"Nächster Überfall in etwa {Defs.Time(c.RaidIn)}", stSmall);
             return y;
         }
 
@@ -523,11 +523,11 @@ namespace Pfahlstadt
             string beacon = c.S.beaconOn ? "<color=#FFD27A>an</color>" : "<color=#9AB8C8>aus</color>";
             if (Btn(new Rect(x, y, 174, 88), $"<b>Licht</b>\n<size=18>{beacon}</size>")) c.ToggleBeacon();
             string block = c.ExpeditionBlocker();
-            string exp = c.S.expeditionLeft > 0f ? $"<b>Im Watt</b>\n<size=18>{Defs.Time(c.S.expeditionLeft)}</size>"
-                : block == "Wartet auf Ebbe" ? "<b>Watt</b>\n<size=16>wartet auf Ebbe</size>" : $"<b>Watt</b>\n<size=17>{Colony.ExpeditionFood:0} Muscheln</size>";
+            string exp = c.S.expeditionLeft > 0f ? $"<b>Im Hinterhöfe</b>\n<size=18>{Defs.Time(c.S.expeditionLeft)}</size>"
+                : block == "Wartet auf Ruhe" ? "<b>Hinterhöfe</b>\n<size=16>wartet auf Ruhe</size>" : $"<b>Hinterhöfe</b>\n<size=17>{Colony.ExpeditionFood:0} Essen</size>";
             if (Btn(new Rect(x, y + 96, 174, 88), exp, block == null)) c.StartExpedition();
             float ri = c.RaidIn;
-            string raid = ri >= 0 ? $"<b>Piraten</b>\n<size=18>{(ri < 30 ? "<color=#FF7A7A>" : "")}{Defs.Time(ri)}{(ri < 30 ? "</color>" : "")}</size>" : "<b>Piraten</b>\n<size=16>ab Tag 2</size>";
+            string raid = ri >= 0 ? $"<b>Banditen</b>\n<size=18>{(ri < 30 ? "<color=#FF7A7A>" : "")}{Defs.Time(ri)}{(ri < 30 ? "</color>" : "")}</size>" : "<b>Banditen</b>\n<size=16>ab Tag 2</size>";
             if (Btn(new Rect(x, y + 192, 174, 88), raid)) { OpenPanel("troops"); tab = "form"; }
         }
 
@@ -541,11 +541,11 @@ namespace Pfahlstadt
                 if (i == 0 && !s.beaconOn) continue;
                 float r = c.RatePerMin[i];
                 string name = Defs.ResNames[i];
-                if (s.res[i] <= 1f) text = i == 0 ? "Kein Holz mehr – das Licht ist aus!" : $"{name} sind alle! Notration – Siedler werden krank.";
+                if (s.res[i] <= 1f) text = i == 0 ? "Kein Bargeld mehr – das Licht ist aus!" : $"{name} sind alle! Notration – Gangster werden krank.";
                 else if (r < 0 && s.res[i] / -r < 8f) text = $"{name} reichen nur noch {Defs.Time(s.res[i] / -r * 60f)}.";
                 if (text != null) t = i == 1 ? BType.Muschelzucht : i == 2 ? BType.Regenfaenger : BType.Treibholzsammler;
             }
-            if (text == null && s.sick >= 3 && c.Levels(BType.Heilerhuette) <= 0) { text = $"{s.sick} Kranke arbeiten nicht. Eine Heilerhütte macht sie schneller gesund."; t = BType.Heilerhuette; }
+            if (text == null && s.sick >= 3 && c.Levels(BType.Heilerhuette) <= 0) { text = $"{s.sick} Kranke arbeiten nicht. Eine Hinterhof-Doktor macht sie schneller gesund."; t = BType.Heilerhuette; }
             if (text == null) return;
             var r0 = Panel(new Rect(12, VH - bottom - 130f - 150f, VW - 220f, 140f), txBad);
             GUI.Label(new Rect(r0.x + 12, r0.y + 6, r0.width - 24, 70), "<b>Achtung:</b> " + text, stSmall);
@@ -565,7 +565,7 @@ namespace Pfahlstadt
                 int id = -4000 - Selected; var o = c.S2.obst.Find(q => q.id == id);
                 if (o == null) { Select(-1); return; }
                 if (Header(r, Colony.ObstNames[o.kind])) { Select(-1); return; }
-                GUI.Label(new Rect(r.x + 18, r.y + 70, w - 36, 60), "Angespült vom letzten Hochwasser. Darunter steckt oft etwas Brauchbares: Rohstoffe, Schmiedeeisen, manchmal ein Beschleuniger.", stSmall);
+                GUI.Label(new Rect(r.x + 18, r.y + 70, w - 36, 60), "Angespült vom letzten Razzia. Darunter steckt oft etwas Brauchbares: Rohstoffe, Schmiedeeisen, manchmal ein Beschleuniger.", stSmall);
                 if (c.S2.clearId == id)
                 {
                     GUI.Label(new Rect(r.x + 18, r.y + 140, w - 36, 30), $"Wird geräumt … noch {Defs.Time(c.S2.clearLeft)}", st);
@@ -584,7 +584,7 @@ namespace Pfahlstadt
             if (n == null) { Select(-1); return; }
             if (Header(r, Colony.NodeNames[n.type])) { Select(-1); return; }
             int asg = c.Assigned(nid);
-            GUI.Label(new Rect(r.x + 18, r.y + 70, w - 36, 30), $"Vorrat: <b>{Mathf.FloorToInt(n.amount)}</b> / {n.max:0} {Defs.ResNames[n.type]}" + (c.NodeFlooded(n) ? "   <color=#7FD3F0>(gerade überflutet)</color>" : ""), st);
+            GUI.Label(new Rect(r.x + 18, r.y + 70, w - 36, 30), $"Vorrat: <b>{Mathf.FloorToInt(n.amount)}</b> / {n.max:0} {Defs.ResNames[n.type]}" + (c.NodeFlooded(n) ? "   <color=#7FD3F0>(gerade Polizei vor Ort)</color>" : ""), st);
             Bar(new Rect(r.x + 18, r.y + 104, w - 36, 16), n.amount / Mathf.Max(1, n.max), new Color(1f, 0.85f, 0.45f));
             GUI.Label(new Rect(r.x + 18, r.y + 128, w - 36, 60), $"Sammler hier: <b>{asg}</b>   ·   freie Bewohner: {c.FreeVillagers}   ·   jeder trägt {c.Carry:0} pro Gang. Sammler fehlen in den Betrieben.", stSmall);
             if (Btn(new Rect(r.x + 18, r.yMax - 90, 150, 72), "<b>−1</b>", asg > 0)) c.SetGatherers(nid, asg - 1);
@@ -600,7 +600,7 @@ namespace Pfahlstadt
             replayT += Time.unscaledDeltaTime;
             float w = 680f, h = 640f;
             var r = Panel(new Rect(VW / 2f - w / 2f, VH / 2f - h / 2f, w, h));
-            string title = replay.arena ? "Arena" : replay.raid ? "Piratenüberfall" : "Angriff";
+            string title = replay.arena ? "Arena" : replay.raid ? "Überfall" : "Angriff";
             if (Header(r, $"{title}: {replay.an} gegen {replay.dn}")) { replay = null; return; }
             float p = Mathf.Clamp01((replayT - 0.6f) / 4f);
             float colW = (w - 54) / 2f;

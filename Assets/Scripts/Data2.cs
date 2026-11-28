@@ -19,17 +19,17 @@ namespace Pfahlstadt
         public const int N = 5;
         public static readonly UnitDef[] All =
         {
-            new UnitDef { Name = "Harpunier", Short = "Harp", Att = 10, Def = 5, Carry = 30, Cost = new float[] { 25, 15, 0, 4 }, Time = 6, Building = BType.Harpunierhof, Info = "Fernkampf. Stark gegen Enterer, schwach gegen Schildwachen." },
-            new UnitDef { Name = "Schildwache", Short = "Schild", Att = 3, Def = 12, Carry = 15, Cost = new float[] { 20, 10, 0, 6 }, Time = 5, Building = BType.Wachstube, Info = "Verteidiger. Stark gegen Harpuniere, schwach gegen Schleuderer." },
-            new UnitDef { Name = "Enterer", Short = "Enter", Att = 14, Def = 6, Carry = 25, Cost = new float[] { 32, 20, 0, 8 }, Time = 8, Building = BType.Enterhalle, Info = "Nahkampf. Stark gegen Schleuderer und Wattläufer, schwach gegen Harpuniere." },
-            new UnitDef { Name = "Schleuderer", Short = "Schleu", Att = 9, Def = 3, Carry = 15, Cost = new float[] { 36, 10, 0, 12 }, Time = 9, Building = BType.Schleuderplatz, Info = "Belagerung: halbiert Mauern und Türme, stark gegen Schildwachen. Schwach gegen Enterer, langsam." },
-            new UnitDef { Name = "Wattläufer", Short = "Watt", Att = 6, Def = 5, Carry = 60, Cost = new float[] { 20, 20, 10, 0 }, Time = 5, Building = BType.Wattlaeuferhuette, Info = "Schnell (40 % kürzere Wege) und trägt doppelt Beute. Schwach gegen Enterer." },
+            new UnitDef { Name = "Schütze", Short = "Schütz", Att = 10, Def = 5, Carry = 30, Cost = new float[] { 25, 15, 0, 4 }, Time = 6, Building = BType.Harpunierhof, Info = "Fernkampf. Stark gegen Schläger, schwach gegen Türsteher." },
+            new UnitDef { Name = "Türsteher", Short = "Tür", Att = 3, Def = 12, Carry = 15, Cost = new float[] { 20, 10, 0, 6 }, Time = 5, Building = BType.Wachstube, Info = "Verteidiger. Stark gegen Schützen, schwach gegen Brecher." },
+            new UnitDef { Name = "Schläger", Short = "Schlä", Att = 14, Def = 6, Carry = 25, Cost = new float[] { 32, 20, 0, 8 }, Time = 8, Building = BType.Enterhalle, Info = "Nahkampf. Stark gegen Brecher und Kuriere, schwach gegen Schützen." },
+            new UnitDef { Name = "Brecher", Short = "Brech", Att = 9, Def = 3, Carry = 15, Cost = new float[] { 36, 10, 0, 12 }, Time = 9, Building = BType.Schleuderplatz, Info = "Belagerung: halbiert Mauern und Wachposten, stark gegen Türsteher. Schwach gegen Schläger, langsam." },
+            new UnitDef { Name = "Kurier", Short = "Kur", Att = 6, Def = 5, Carry = 60, Cost = new float[] { 20, 20, 10, 0 }, Time = 5, Building = BType.Wattlaeuferhuette, Info = "Schnell (40 % kürzere Wege) und trägt doppelt Beute. Schwach gegen Schläger." },
         };
         static readonly int[][] Strong = { new[] { 2 }, new[] { 0 }, new[] { 3, 4 }, new[] { 1 }, new int[0] };
         static readonly int[][] Weak = { new[] { 1 }, new[] { 3 }, new[] { 0 }, new[] { 2 }, new[] { 2 } };
         // Ebbe (−1), Wechsel (0), Flut (+1)
         static readonly float[][] TideMul = { new[] { 1f, 1f, 0.85f, 1f, 1.35f }, new[] { 1f, 1f, 1f, 1f, 1f }, new[] { 1.1f, 1f, 1.3f, 1f, 0.75f } };
-        public static readonly string[] TideName = { "Ebbe", "Wechsel", "Flut" };
+        public static readonly string[] TideName = { "Ruhig", "Unruhig", "Heiß" };
 
         public static int[] Zero() => new int[N];
         public static int Sum(int[] u) { int s = 0; if (u == null) return 0; for (int i = 0; i < u.Length; i++) s += u[i]; return s; }
@@ -79,7 +79,7 @@ namespace Pfahlstadt
             return 1f + (f[1] == 0 ? 0.06f : 0f) + (f[0] == 2 ? 0.04f : 0f) + (f[3] == 2 ? 0.04f : 0f) + (f[2] == 1 ? 0.03f : 0f)
                 - (f[0] == 0 ? 0.04f : 0f) - (f[3] == 0 ? 0.04f : 0f);
         }
-        public static readonly string[] FormNames = { "Igel", "Mauer", "Sturm" };
+        public static readonly string[] FormNames = { "Igel", "Mauer", "Sturmangriff" };
         public static readonly int[][] FormPresets = { new[] { 2, 0, 1, 2, 1 }, new[] { 1, 0, 0, 2, 0 }, new[] { 0, 0, 0, 0, 0 } };
     }
 
@@ -111,40 +111,40 @@ namespace Pfahlstadt
             "+1 Platz in der Bauwarteschlange · +10 % schneller ausbilden · +10 % schneller bauen",
             "+5 % Angriff und Verteidigung",
             "+1 Bautrupp (4 gleichzeitig) · +8 % Produktion",
-            "Lazarett rettet +10 % mehr · +15 % schneller bauen",
+            "Privatklinik rettet +10 % mehr · +15 % schneller bauen",
             "+10 % schnellere Fahrten · +20 % schneller ausbilden",
             "+12 % Produktion · +10 % Angriff und Verteidigung · goldener VIP-Rahmen",
         };
         public static readonly TechDef[] Tech =
         {
-            new TechDef { Id = "pile", Name = "Bessere Pfähle", Text = "+0,3 m Deckhöhe", Cost = new float[] { 300, 60, 0, 60 } },
-            new TechDef { Id = "gath", Name = "Flinke Sammler", Text = "+10 % Traglast der Sammler", Cost = new float[] { 200, 120, 60, 20 } },
-            new TechDef { Id = "atk", Name = "Schärfere Harpunen", Text = "+5 % Angriff", Cost = new float[] { 250, 80, 0, 100 } },
-            new TechDef { Id = "def", Name = "Eichenschilde", Text = "+5 % Verteidigung", Cost = new float[] { 300, 60, 0, 80 } },
-            new TechDef { Id = "prod", Name = "Wattküche", Text = "+5 % Produktion", Cost = new float[] { 200, 200, 100, 0 } },
-            new TechDef { Id = "build", Name = "Zimmermannskunst", Text = "−6 % Bauzeit", Cost = new float[] { 400, 50, 0, 60 } },
+            new TechDef { Id = "pile", Name = "Tarnfirmen", Text = "+3 Tarnung", Cost = new float[] { 300, 60, 0, 60 } },
+            new TechDef { Id = "gath", Name = "Flinke Kuriere", Text = "+10 % Traglast beim Beutezug", Cost = new float[] { 200, 120, 60, 20 } },
+            new TechDef { Id = "atk", Name = "Bessere Waffen", Text = "+5 % Angriff", Cost = new float[] { 250, 80, 0, 100 } },
+            new TechDef { Id = "def", Name = "Schutzwesten", Text = "+5 % Verteidigung", Cost = new float[] { 300, 60, 0, 80 } },
+            new TechDef { Id = "prod", Name = "Buchhaltung", Text = "+5 % Produktion", Cost = new float[] { 200, 200, 100, 0 } },
+            new TechDef { Id = "build", Name = "Eigene Baufirma", Text = "−6 % Bauzeit", Cost = new float[] { 400, 50, 0, 60 } },
             new TechDef { Id = "drill", Name = "Drill", Text = "−8 % Ausbildungszeit", Cost = new float[] { 150, 150, 50, 60 } },
-            new TechDef { Id = "med", Name = "Wundkräuter", Text = "+5 % gerettete Verwundete", Cost = new float[] { 100, 200, 200, 0 } },
-            new TechDef { Id = "store", Name = "Speicherkunst", Text = "+10 % Lagerplatz", Cost = new float[] { 350, 100, 100, 20 } },
-            new TechDef { Id = "navi", Name = "Navigation", Text = "−6 % Fahrzeit", Cost = new float[] { 250, 100, 50, 80 } },
+            new TechDef { Id = "med", Name = "Verbandszeug", Text = "+5 % gerettete Verwundete", Cost = new float[] { 100, 200, 200, 0 } },
+            new TechDef { Id = "store", Name = "Verstecke", Text = "+10 % Lagerplatz", Cost = new float[] { 350, 100, 100, 20 } },
+            new TechDef { Id = "navi", Name = "Stadtpläne", Text = "−6 % Fahrzeit", Cost = new float[] { 250, 100, 50, 80 } },
         };
         public const int TechMax = 5;
         public static int TechIdx(string id) { for (int i = 0; i < Tech.Length; i++) if (Tech[i].Id == id) return i; return -1; }
 
         public static readonly CaptainDef[] Captains =
         {
-            new CaptainDef { Id = "hanne", Name = "Hanne Gezeitenkund", Text = "+20 % Kampfkraft bei Ebbe", Cost = 5 },
-            new CaptainDef { Id = "okko", Name = "Okko Sturmkapitän", Text = "+20 % Kampfkraft bei Flut", Cost = 5 },
-            new CaptainDef { Id = "gesa", Name = "Gesa Eisenfaust", Text = "+12 % Kampfkraft immer", Cost = 10 },
-            new CaptainDef { Id = "fiete", Name = "Fiete Plünderer", Text = "+30 % Beute", Cost = 10 },
-            new CaptainDef { Id = "wiebke", Name = "Wiebke Lotsin", Text = "−25 % Fahrzeit", Cost = 15 },
+            new CaptainDef { Id = "hanne", Name = "Rosa die Stille", Text = "+20 % Kampfkraft, wenn es ruhig ist", Cost = 5 },
+            new CaptainDef { Id = "okko", Name = "Tony Feuer", Text = "+20 % Kampfkraft, wenn es heiß ist", Cost = 5 },
+            new CaptainDef { Id = "gesa", Name = "Gina Eisenfaust", Text = "+12 % Kampfkraft immer", Cost = 10 },
+            new CaptainDef { Id = "fiete", Name = "Frankie Langfinger", Text = "+30 % Beute", Cost = 10 },
+            new CaptainDef { Id = "wiebke", Name = "Vito der Fahrer", Text = "−25 % Fahrzeit", Cost = 15 },
         };
         public static readonly GearDef[] Gear =
         {
-            new GearDef { Id = "hut", Name = "Kapitänshut", Text = "+1,5 % Kampfkraft je Stufe" },
-            new GearDef { Id = "saebel", Name = "Entersäbel", Text = "+1,5 % Kampfkraft je Stufe" },
-            new GearDef { Id = "mantel", Name = "Ölzeugmantel", Text = "+2 % Beute je Stufe" },
-            new GearDef { Id = "kompass", Name = "Messingkompass", Text = "−1 % Fahrzeit je Stufe" },
+            new GearDef { Id = "hut", Name = "Borsalino-Hut", Text = "+1,5 % Kampfkraft je Stufe" },
+            new GearDef { Id = "saebel", Name = "Goldener Schlagring", Text = "+1,5 % Kampfkraft je Stufe" },
+            new GearDef { Id = "mantel", Name = "Nadelstreifen-Mantel", Text = "+2 % Beute je Stufe" },
+            new GearDef { Id = "kompass", Name = "Goldene Taschenuhr", Text = "−1 % Fahrzeit je Stufe" },
         };
         public const int GearMax = 10;
         public static readonly float[] BoatCost = { 220, 0, 0, 70 };

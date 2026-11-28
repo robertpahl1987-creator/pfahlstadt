@@ -47,10 +47,10 @@ namespace Pfahlstadt
         public string TechBlocker(int k)
         {
             int lv = S2.tech[k] + 1, ak = Levels(BType.Akademie);
-            if (ak <= 0) return "Erst die Akademie bauen";
+            if (ak <= 0) return "Erst die Consigliere bauen";
             if (lv > Prog.TechMax) return "Fertig erforscht";
             if (S2.researchIdx >= 0) return "Es wird schon geforscht";
-            if (ak < 2 * lv - 1) return $"Braucht Akademie Stufe {2 * lv - 1}";
+            if (ak < 2 * lv - 1) return $"Braucht Consigliere Stufe {2 * lv - 1}";
             if (!CanAfford(TechCost(k, lv))) return "Zu wenig Rohstoffe";
             return null;
         }
@@ -101,12 +101,12 @@ namespace Pfahlstadt
         public static int GearMetal(int lv) => 50 * lv;
         public string GearBlocker(int cap, int slot)
         {
-            if (!CapHired(cap)) return "Kapitän erst anheuern";
+            if (!CapHired(cap)) return "Capo erst anheuern";
             int k = GearLv(cap, slot) + 1;
             if (k > Prog.GearMax) return "Höchste Stufe";
-            if (k > S2.capLvl[cap] + 2) return $"Braucht Kapitän Stufe {k - 2}";
+            if (k > S2.capLvl[cap] + 2) return $"Braucht Capo Stufe {k - 2}";
             if (S2.ore < GearOre(k)) return $"Braucht {GearOre(k)} Schmiedeeisen";
-            if (S.res[3] < GearMetal(k)) return "Zu wenig Altmetall";
+            if (S.res[3] < GearMetal(k)) return "Zu wenig Waffen";
             return null;
         }
         public string Forge(int cap, int slot)
@@ -137,9 +137,9 @@ namespace Pfahlstadt
         public int MaxBoats => 2 * Levels(BType.Werft);
         public string BoatBlocker()
         {
-            if (Levels(BType.Werft) <= 0) return "Erst die Werft bauen";
-            if (S2.boats + (S2.boatLeft > 0 ? 1 : 0) >= MaxBoats) return $"Höchstens {MaxBoats} Kutter (Werft ausbauen)";
-            if (S2.boatLeft > 0) return "Es wird schon ein Kutter gebaut";
+            if (Levels(BType.Werft) <= 0) return "Erst die Autowerkstatt bauen";
+            if (S2.boats + (S2.boatLeft > 0 ? 1 : 0) >= MaxBoats) return $"Höchstens {MaxBoats} Limousinen (Autowerkstatt ausbauen)";
+            if (S2.boatLeft > 0) return "Es wird schon ein Limousinen gebaut";
             if (!CanAfford(Prog.BoatCost)) return "Zu wenig Rohstoffe";
             return null;
         }
@@ -148,14 +148,14 @@ namespace Pfahlstadt
             if (BoatBlocker() != null) return false;
             Pay(Prog.BoatCost);
             S2.boatLeft = S2.boatTotal = Prog.BoatTime / (1 + 0.1f * (Levels(BType.Werft) - 1));
-            Msg("Ein Kutter wird gebaut.");
+            Msg("Ein Limousinen wird gebaut.");
             return true;
         }
         void BoatTick(float dt)
         {
             if (S2.boatLeft <= 0) return;
             S2.boatLeft -= dt;
-            if (S2.boatLeft <= 0) { S2.boatLeft = 0; S2.boats++; Msg("Neuer Kutter vom Stapel gelaufen!"); }
+            if (S2.boatLeft <= 0) { S2.boatLeft = 0; S2.boats++; Msg("Neuer Limousinen vom Stapel gelaufen!"); }
         }
         public bool FleetFits(int[] u) => S2.boats * Prog.BoatCap >= Units.Sum(u) && Units.Sum(u) > 0;
         public float FleetSpeed(int[] u) => FleetFits(u) ? 0.75f : 1f;
@@ -185,16 +185,16 @@ namespace Pfahlstadt
                     }
                     break;
                 case "heal":
-                    if (Levels(BType.Lazarett) <= 0 || Units.Sum(S2.wounded) <= 0) return "Niemand im Lazarett";
+                    if (Levels(BType.Lazarett) <= 0 || Units.Sum(S2.wounded) <= 0) return "Niemand in der Privatklinik";
                     S2.healT += sec * Levels(BType.Lazarett); break;
                 case "exp":
-                    if (S.expeditionLeft <= 0) return "Keine Wattwanderung unterwegs";
+                    if (S.expeditionLeft <= 0) return "Keine Beutezug unterwegs";
                     S.expeditionLeft = Mathf.Max(0.01f, S.expeditionLeft - sec); break;
                 case "research":
                     if (S2.researchIdx < 0) return "Keine Forschung läuft";
                     S2.researchLeft = Mathf.Max(0.01f, S2.researchLeft - sec); break;
                 case "boat":
-                    if (S2.boatLeft <= 0) return "Kein Kutter im Bau";
+                    if (S2.boatLeft <= 0) return "Kein Limousinen im Bau";
                     S2.boatLeft = Mathf.Max(0.01f, S2.boatLeft - sec); break;
                 case "bot":
                     if (target < 0 || target >= S2.botMarches.Count) return "Kein Trupp";
@@ -240,12 +240,12 @@ namespace Pfahlstadt
         {
             new QuestDef { Id = "build", St = Stat.Build, Text = "Starte {0} Bau- oder Ausbauarbeiten", N = new[] { 2, 3, 4 }, Rw = new float[] { 0, 0, 0, 40 } },
             new QuestDef { Id = "gather", St = Stat.Gather, Text = "Sammler bringen {0} Rohstoffe heim", N = new[] { 150, 300, 500 }, Rw = new float[] { 200, 150, 0, 0 } },
-            new QuestDef { Id = "train", St = Stat.Train, Text = "Bilde {0} Krieger aus", N = new[] { 5, 10, 20 }, Rw = new float[] { 0, 250, 150, 0 } },
+            new QuestDef { Id = "train", St = Stat.Train, Text = "Bilde {0} Kämpfer aus", N = new[] { 5, 10, 20 }, Rw = new float[] { 0, 250, 150, 0 } },
             new QuestDef { Id = "win", St = Stat.Win, Text = "Gewinne {0} Kämpfe", N = new[] { 1, 2 }, Rw = new float[] { 300, 0, 0, 80 } },
-            new QuestDef { Id = "exp", St = Stat.Exp, Text = "Mach {0} Wattwanderungen", N = new[] { 1, 2, 3 }, Rw = new float[] { 150, 150, 150, 0 } },
-            new QuestDef { Id = "trade", St = Stat.Trade, Text = "Handle {0}× mit dem Händlerschiff", N = new[] { 1 }, Rw = new float[] { 0, 0, 200, 50 } },
-            new QuestDef { Id = "heal", St = Stat.Heal, Text = "Heile {0} verwundete Krieger", N = new[] { 3, 6 }, Rw = new float[] { 0, 200, 200, 0 } },
-            new QuestDef { Id = "bot", St = Stat.Bot, Text = "Versenke {0} Piratenschiffe", N = new[] { 1, 2, 3 }, Rw = new float[] { 250, 150, 0, 60 } },
+            new QuestDef { Id = "exp", St = Stat.Exp, Text = "Mach {0} Beutezüge", N = new[] { 1, 2, 3 }, Rw = new float[] { 150, 150, 150, 0 } },
+            new QuestDef { Id = "trade", St = Stat.Trade, Text = "Handle {0}× mit dem Hehler", N = new[] { 1 }, Rw = new float[] { 0, 0, 200, 50 } },
+            new QuestDef { Id = "heal", St = Stat.Heal, Text = "Heile {0} verwundete Kämpfer", N = new[] { 3, 6 }, Rw = new float[] { 0, 200, 200, 0 } },
+            new QuestDef { Id = "bot", St = Stat.Bot, Text = "Versenke {0} Rivalenbanden", N = new[] { 1, 2, 3 }, Rw = new float[] { 250, 150, 0, 60 } },
         };
         static QuestDef QDef(string id) { foreach (var q in QuestDefs) if (q.Id == id) return q; return QuestDefs[0]; }
         public List<Quest> QuestsToday()
@@ -296,25 +296,25 @@ namespace Pfahlstadt
         public static readonly AchDef[] Achievements =
         {
             new AchDef { Id = "b5", Name = "Baumeister", Text = "5 Gebäude errichtet", Ok = c => c.CountBuilt() >= 5 },
-            new AchDef { Id = "b20", Name = "Pfahlstadt", Text = "20 Gebäude errichtet", Ok = c => c.CountBuilt() >= 20 },
-            new AchDef { Id = "t5", Name = "Leuchtfeuer", Text = "Gezeitenturm Stufe 5", Ok = c => c.TowerLevel >= 5 },
-            new AchDef { Id = "t10", Name = "Turmherr", Text = "Gezeitenturm Stufe 10", Ok = c => c.TowerLevel >= 10 },
-            new AchDef { Id = "t20", Name = "Herr der Gezeiten", Text = "Gezeitenturm Stufe 20", Ok = c => c.TowerLevel >= 20 },
-            new AchDef { Id = "d1", Name = "Deichbauer", Text = "Damm gebaut", Ok = c => c.Levels(BType.Damm) >= 1 },
-            new AchDef { Id = "d10", Name = "Deichgraf", Text = "Damm Stufe 10", Ok = c => c.Levels(BType.Damm) >= 10 },
-            new AchDef { Id = "w1", Name = "Festung", Text = "Festungsmauer gebaut", Ok = c => c.Levels(BType.Festungsmauer) >= 1 },
-            new AchDef { Id = "a50", Name = "Heerführer", Text = "50 Krieger gleichzeitig", Ok = c => c.TroopTotal >= 50 },
-            new AchDef { Id = "a200", Name = "Feldherr", Text = "200 Krieger gleichzeitig", Ok = c => c.TroopTotal >= 200 },
+            new AchDef { Id = "b20", Name = "Großes Revier", Text = "20 Gebäude errichtet", Ok = c => c.CountBuilt() >= 20 },
+            new AchDef { Id = "t5", Name = "Anwerbung", Text = "Haus des Bosses Stufe 5", Ok = c => c.TowerLevel >= 5 },
+            new AchDef { Id = "t10", Name = "Turmherr", Text = "Haus des Bosses Stufe 10", Ok = c => c.TowerLevel >= 10 },
+            new AchDef { Id = "t20", Name = "Herr der Lage", Text = "Haus des Bosses Stufe 20", Ok = c => c.TowerLevel >= 20 },
+            new AchDef { Id = "d1", Name = "Deichbauer", Text = "Anwaltskanzlei gebaut", Ok = c => c.Levels(BType.Damm) >= 1 },
+            new AchDef { Id = "d10", Name = "Deichgraf", Text = "Anwaltskanzlei Stufe 10", Ok = c => c.Levels(BType.Damm) >= 10 },
+            new AchDef { Id = "w1", Name = "Festung", Text = "Reviermauer gebaut", Ok = c => c.Levels(BType.Festungsmauer) >= 1 },
+            new AchDef { Id = "a50", Name = "Heerführer", Text = "50 Kämpfer gleichzeitig", Ok = c => c.TroopTotal >= 50 },
+            new AchDef { Id = "a200", Name = "Feldherr", Text = "200 Kämpfer gleichzeitig", Ok = c => c.TroopTotal >= 200 },
             new AchDef { Id = "v1", Name = "Erster Sieg", Text = "Einen Kampf gewonnen", Ok = c => c.S2.stats[(int)Stat.Win] >= 1 },
             new AchDef { Id = "v10", Name = "Eroberer", Text = "10 Kämpfe gewonnen", Ok = c => c.S2.stats[(int)Stat.Win] >= 10 },
             new AchDef { Id = "g1k", Name = "Sammler", Text = "1000 Rohstoffe gesammelt", Ok = c => c.S2.stats[(int)Stat.Gather] >= 1000 },
             new AchDef { Id = "tr5", Name = "Kaufmann", Text = "5 Mal gehandelt", Ok = c => c.S2.stats[(int)Stat.Trade] >= 5 },
             new AchDef { Id = "dl7", Name = "Treue Seele", Text = "7 Tage am Stück dabei", Ok = c => c.S2.dailyStreak >= 7 },
             new AchDef { Id = "p100", Name = "Großstadt", Text = "100 Bewohner", Ok = c => c.S.survivors >= 100 },
-            new AchDef { Id = "bot5", Name = "Piratenjäger", Text = "Piratenschiff Stufe 5 versenkt", Ok = c => c.S2.botLevel > 5 },
-            new AchDef { Id = "bot15", Name = "Schrecken der Meere", Text = "Piratenschiff Stufe 15 versenkt", Ok = c => c.S2.botLevel > 15 },
-            new AchDef { Id = "bot30", Name = "Admiral", Text = "Piratenschiff Stufe 30 versenkt", Ok = c => c.S2.botLevel > 30 },
-            new AchDef { Id = "all5", Name = "Alle Waffengattungen", Text = "Alle 5 Kriegerarten ausgebildet", Ok = c => c.S2.troops[0] > 0 && c.S2.troops[1] > 0 && c.S2.troops[2] > 0 && c.S2.troops[3] > 0 && c.S2.troops[4] > 0 },
+            new AchDef { Id = "bot5", Name = "Bandenjäger", Text = "Rivalenbande Stufe 5 besiegt", Ok = c => c.S2.botLevel > 5 },
+            new AchDef { Id = "bot15", Name = "Schrecken der Straßen", Text = "Rivalenbande Stufe 15 besiegt", Ok = c => c.S2.botLevel > 15 },
+            new AchDef { Id = "bot30", Name = "Pate der Stadt", Text = "Rivalenbande Stufe 30 besiegt", Ok = c => c.S2.botLevel > 30 },
+            new AchDef { Id = "all5", Name = "Alle Waffengattungen", Text = "Alle 5 Kämpferarten ausgebildet", Ok = c => c.S2.troops[0] > 0 && c.S2.troops[1] > 0 && c.S2.troops[2] > 0 && c.S2.troops[3] > 0 && c.S2.troops[4] > 0 },
         };
         public int CountBuilt() { int n = 0; foreach (var p in S.plots) if (p.type >= 0 && p.level > 0) n++; return n; }
         void CheckAch()
@@ -373,12 +373,12 @@ namespace Pfahlstadt
             if (S2.traderLeft > 0)
             {
                 S2.traderLeft -= dt;
-                if (S2.traderLeft <= 0) { S2.traderLeft = 0; S2.traderNext = 420 + Random.value * 300; Msg("Das Händlerschiff legt wieder ab."); }
+                if (S2.traderLeft <= 0) { S2.traderLeft = 0; S2.traderNext = 420 + Random.value * 300; Msg("Das Hehler legt wieder ab."); }
             }
             else
             {
                 S2.traderNext -= dt;
-                if (S2.traderNext <= 0) { S2.traderLeft = 150; MakeOffers(); Msg("Ein Händlerschiff hat am Steg angelegt!"); }
+                if (S2.traderNext <= 0) { S2.traderLeft = 150; MakeOffers(); Msg("Ein Hehler ist in der Stadt!"); }
             }
         }
         void MakeOffers()
@@ -396,7 +396,7 @@ namespace Pfahlstadt
         }
         public string Trade(int k)
         {
-            if (!TraderHere) return "Kein Händler da";
+            if (!TraderHere) return "Kein Hehler da";
             if (k < 0 || k >= S2.offers.Count || S2.offers[k].used) return "Schon gehandelt";
             var o = S2.offers[k];
             if (S.res[o.give] < o.gn) return "Zu wenig " + Defs.ResNames[o.give];

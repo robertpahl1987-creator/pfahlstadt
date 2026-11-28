@@ -22,21 +22,21 @@ namespace Pfahlstadt
             { "KEINE_TRUPPEN", "Keine Truppen ausgewählt." }, { "ZU_WENIG_TRUPPEN", "So viele Truppen hast du nicht zu Hause." },
             { "ZU_VIELE_MAERSCHE", "Höchstens 5 Trupps gleichzeitig unterwegs." }, { "VERBUENDET", "Verbündete kann man nicht angreifen." },
             { "GESCHUETZT", "Diese Stadt steht gerade unter Schutz." }, { "UNBEKANNT", "Ziel nicht gefunden." },
-            { "SCHON_IN_ALLIANZ", "Du bist schon in einer Allianz." }, { "ALLIANZ_VERGEBEN", "Name oder Kürzel ist schon vergeben." },
-            { "ALLIANZ_VOLL", "Diese Allianz ist voll (max. 20)." }, { "KEINE_ALLIANZ", "Du bist in keiner Allianz." },
+            { "SCHON_IN_ALLIANZ", "Du bist schon in einer Familie." }, { "ALLIANZ_VERGEBEN", "Name oder Kürzel ist schon vergeben." },
+            { "ALLIANZ_VOLL", "Diese Familie ist voll (max. 20)." }, { "KEINE_ALLIANZ", "Du bist in keiner Familie." },
             { "NICHT_ANFUEHRER", "Nur der Anführer darf das." }, { "NICHT_MOEGLICH", "Das geht gerade nicht." },
             { "TEXT_LAENGE", "Nachricht: 1 bis 200 Zeichen." }, { "ZU_SCHNELL", "Bitte kurz warten." },
             { "KEIN_ADMIN", "Nur der Spielleiter darf das." }, { "CODE_FORMAT", "Code: 4 bis 16 Buchstaben oder Zahlen, ohne Leerzeichen." },
-            { "LEER", "Bitte etwas eintragen." }, { "UNGUELTIG", "Ungültige Eingabe." }, { "KEINE_KRAKE", "Gerade ist keine Riesenkrake da." },
+            { "LEER", "Bitte etwas eintragen." }, { "UNGUELTIG", "Ungültige Eingabe." }, { "KEINE_KRAKE", "Gerade ist kein Pate da." },
             { "VIP4", "Eigene Fotos gibt es ab VIP 4." }, { "BILD", "Das Bild ist ungültig oder zu groß." },
             { "GESPERRT", "Dieses Konto wurde vom Spielleiter gesperrt." }, { "HILFE_LIMIT", "Höchstens 20.000 Rohstoffe Hilfe pro Stunde." },
             { "ZU_WENIG", "So viel hast du nicht." }, { "KEINE_KAEMPFE", "Für heute sind alle Arena-Kämpfe verbraucht." },
             { "SCHON_ABGEHOLT", "Heute schon abgeholt." }, { "NUR_ANFUEHRER", "Nur der Anführer kann einen Krieg erklären." },
-            { "SCHON_IM_KRIEG", "Eine der beiden Allianzen ist schon im Krieg." }, { "PAUSE", "Nach einem Krieg ist 12 Stunden Pause." },
-            { "BURG_VOLL", "Die Allianzburg ist voll." }, { "NICHT_VERBUENDET", "Nur an Mitglieder deiner Allianz." },
+            { "SCHON_IM_KRIEG", "Eine der beiden Familien ist schon im Krieg." }, { "PAUSE", "Nach einem Krieg ist 12 Stunden Pause." },
+            { "BURG_VOLL", "Dein Familiensitz ist voll." }, { "NICHT_VERBUENDET", "Nur an Mitglieder deiner Familie." },
             { "ZU_FRUEH", "Du hast gerade erst um Verstärkung gebeten (alle 10 Minuten möglich)." },
             { "SCHON_UNTERWEGS", "Zu diesem Feld ist schon ein Trupp von dir unterwegs." },
-            { "NUR_WOCHENENDE", "Um den Großen Leuchtturm wird nur am Wochenende gekämpft." },
+            { "NUR_WOCHENENDE", "Um das Rathaus wird nur am Wochenende gekämpft." },
         };
 
         public string Token, PlayerName, Status = "aus", Error = "";
@@ -267,7 +267,7 @@ namespace Pfahlstadt
                     int cap = Colony.LazBeds(c.Levels(BType.Lazarett)), room = Mathf.Max(0, cap - Units.Sum(s.wounded));
                     if (Units.Sum(wd) > room) wd = Units.Scale(wd, room / (float)Units.Sum(wd));
                     s.wounded = Units.Add(s.wounded, wd);
-                    if (Units.Sum(wd) > 0) c.Msg($"{Units.Sum(wd)} Verwundete sind im Lazarett angekommen.");
+                    if (Units.Sum(wd) > 0) c.Msg($"{Units.Sum(wd)} Verwundete sind in der Privatklinik angekommen.");
                 }
                 int vip = J.I(d, "vip"); if (vip > 0) c.AddVip(vip);
                 var items = J.D(d, "items");
@@ -280,7 +280,7 @@ namespace Pfahlstadt
                         else { int k = Items.Index(kv.Key); if (k >= 0) s.items[k] += n; }
                     }
                 int back = 0; foreach (int v in du) back += Mathf.Max(0, v);
-                if (back > 0) c.Msg($"{back} Krieger sind eingetroffen{(res[0] + res[1] + res[2] + res[3] > 0 ? " – mit Beute!" : ".")}");
+                if (back > 0) c.Msg($"{back} Kämpfer sind eingetroffen{(res[0] + res[1] + res[2] + res[3] > 0 ? " – mit Beute!" : ".")}");
             }
             Lh = J.D(r, "lh"); OpenRallies = J.I(r, "rallies"); AllyB = J.D(r, "ally"); Boss = J.D(r, "boss");
             Colony.AllyAtk = J.F(AllyB, "atk"); Colony.AllyDef = J.F(AllyB, "def"); Colony.AllyGather = J.F(AllyB, "gather"); Colony.AllyBuild = J.F(AllyB, "build");
@@ -299,7 +299,7 @@ namespace Pfahlstadt
             {
                 var rep = Reports[k]; long id = (long)J.N(rep, "id");
                 if (id <= lastReport) continue;
-                string text = J.Clean(J.S(rep, "text"));
+                string text = Theme.Map(J.Clean(J.S(rep, "text")));
                 c.Msg(text);
                 if (lastReport > 0 && J.V(rep, "win") is bool w && w && text.StartsWith("Sieg")) c.QuestEvent(Stat.Win, 1);
                 lastReport = id;
@@ -352,7 +352,7 @@ namespace Pfahlstadt
                 keys.Add(key); ns.Add(Mathf.Max(got, prev));
             }
             s.helpKeys = keys; s.helpN = ns;
-            if (total > 0 && sec > 0) c.Msg($"{total}× Allianz-Hilfe: −{Defs.Time(sec)}");
+            if (total > 0 && sec > 0) c.Msg($"{total}× Familien-Hilfe: −{Defs.Time(sec)}");
         }
         void AskHelps()
         {
@@ -427,7 +427,7 @@ namespace Pfahlstadt
             => Act("boss_attack", T("p_u", new List<object> { u[0], u[1], u[2], u[3], u[4] }, "p_boost", boost), d =>
             {
                 var s = Colony.I.S2; s.troops = Units.Max0(Units.Sub(s.troops, J.U(d, "lost")));
-                Colony.I.Msg(J.B(d, "killed") ? "Die Riesenkrake ist besiegt!" : $"Treffer! {J.I(d, "dmg")} Schaden.");
+                Colony.I.Msg(J.B(d, "killed") ? "Der Pate ist besiegt!" : $"Treffer! {J.I(d, "dmg")} Schaden.");
                 Sync(); BossInfo();
             });
         public void Redeem(string code, Action<string> done) => Act("redeem_code", T("p_code", code), d => { if (J.B(d, "ok")) { Sync(); done?.Invoke("Eingelöst: " + J.Clean(J.S(d, "text"))); } else done?.Invoke(J.S(d, "err")); });
@@ -438,10 +438,10 @@ namespace Pfahlstadt
         public void SendChat(string text) => Act("chat_send", T("p_text", text), d => LoadChat());
         public void AllyDonate(string kind, float[] res)
             => Act("ally_donate", T("p_kind", kind, "p_res", new List<object> { res[0], res[1], res[2], res[3] }), d => { var c = Colony.I; for (int i = 0; i < 4; i++) c.S.res[i] = Mathf.Max(0, c.S.res[i] - res[i]); c.Msg("Danke für die Spende!"); AllyProjects(); Sync(); });
-        public void HelpGive(object id) => Act("help_give", T("p_id", id), d => { int n = J.I(d, "n"); HelpOpen = Mathf.Max(0, HelpOpen - n); Colony.I.Msg(n > 0 ? $"{n}× geholfen" + (J.I(d, "reward") > 0 ? $" · +{J.I(d, "reward") * 15} Altmetall" : "") : "Gerade gibt es nichts zu helfen."); HelpList(); Sync(); });
-        public void TroopRequest() => Act("troop_request", T(), d => { Colony.I.Msg("Deine Allianz wurde um Verstärkung gebeten."); LoadChat(); });
+        public void HelpGive(object id) => Act("help_give", T("p_id", id), d => { int n = J.I(d, "n"); HelpOpen = Mathf.Max(0, HelpOpen - n); Colony.I.Msg(n > 0 ? $"{n}× geholfen" + (J.I(d, "reward") > 0 ? $" · +{J.I(d, "reward") * 15} Waffen" : "") : "Gerade gibt es nichts zu helfen."); HelpList(); Sync(); });
+        public void TroopRequest() => Act("troop_request", T(), d => { Colony.I.Msg("Deine Familie wurde um Verstärkung gebeten."); LoadChat(); });
         public void TroopDonate(string to, int[] u)
-            => Act("troop_donate", T("p_to", to, "p_u", new List<object> { u[0], u[1], u[2], u[3], u[4] }), d => { var s = Colony.I.S2; s.troops = Units.Max0(Units.Sub(s.troops, u)); Colony.I.Msg($"{Units.Sum(u)} Krieger verschickt."); Sync(); GarrisonInfo(); });
+            => Act("troop_donate", T("p_to", to, "p_u", new List<object> { u[0], u[1], u[2], u[3], u[4] }), d => { var s = Colony.I.S2; s.troops = Units.Max0(Units.Sub(s.troops, u)); Colony.I.Msg($"{Units.Sum(u)} Kämpfer verschickt."); Sync(); GarrisonInfo(); });
         public void GarrisonBack(string other) => Act("garrison_back", T("p_other", other), d => { Sync(); GarrisonInfo(); });
         public void ArenaFight(string target, int bot, float boost, Action<object> done)
             => Act("arena_fight", T("p_target", string.IsNullOrEmpty(target) ? null : target, "p_bot", bot > 0 ? (object)bot : null).With("p_boost", boost), d => { ArenaList(); done?.Invoke(d); });
@@ -453,7 +453,7 @@ namespace Pfahlstadt
         // ---------- Spielleiter ----------
         public void AdminBroadcast(string text) => Act("admin_broadcast", T("p_text", text), d => { Colony.I.Msg("Nachricht verschickt."); Sync(); });
         public void AdminEvent(string kind, int minutes) => Act("admin_event", T("p_kind", kind, "p_minutes", minutes), d => { Colony.I.Msg("Ereignis gestartet."); Sync(); });
-        public void AdminBoss() => Act("admin_boss", T(), d => { Colony.I.Msg("Riesenkrake gerufen."); Sync(); });
+        public void AdminBoss() => Act("admin_boss", T(), d => { Colony.I.Msg("Pate gerufen."); Sync(); });
         public void AdminPlayers() => Call("admin_players", T(), d => Players = d as List<object>);
         public void AdminBan(string id, bool ban) => Act("admin_ban", T("p_player", id, "p_ban", ban), d => AdminPlayers());
         public void LoadCodes() { if (IsAdmin) Call("admin_codes", T(), d => Codes = d as List<object>); }

@@ -16,7 +16,7 @@ namespace Pfahlstadt
         public ResNode NodeById(int id) => S2.nodes.Find(n => n.id == id);
         public bool NodeFlooded(ResNode n) => WaterLevel > n.h + 0.25f;
         public int Assigned(int id) { int k = 0; foreach (var g in S2.gath) if (g.node == id && !g.stop) k++; return k; }
-        public static readonly string[] NodeNames = { "Treibholz", "Muschelbank", "Süßwassertümpel", "Wrackteile" };
+        public static readonly string[] NodeNames = { "Geldkassette", "Lieferwagen", "Benzinkanister", "Waffenkiste" };
 
         /// Weg von der Stadtmitte durchs Tor (Süden) hinaus und am Watt entlang zur Sammelstelle
         public List<Vector2> GatherPath(ResNode n, out float length)
@@ -148,15 +148,15 @@ namespace Pfahlstadt
             if (roll < 0.35f) { s.items[0]++; txt = "Beschleuniger 1 Min."; }
             else if (roll < 0.5f) { s.items[1]++; txt = "Beschleuniger 5 Min."; }
             else if (roll < 0.53f) { s.items[2]++; txt = "Beschleuniger 15 Min.!"; }
-            else { float v = Mathf.Round((40 + Random.value * 120) * f); AddRes(3, v); txt = $"{v} Altmetall"; }
+            else { float v = Mathf.Round((40 + Random.value * 120) * f); AddRes(3, v); txt = $"{v} Waffen"; }
             if (Random.value < 0.3f) { s.ore++; txt += " · 1 Schmiedeeisen"; }
-            Msg("Schatz im Watt gefunden: " + txt);
+            Msg("Fund in den Hinterhöfen: " + txt);
             QuestEvent(Stat.Treasure, 1);
             AddVip(3);
         }
 
         // ---------- Angespülte Hindernisse ----------
-        public static readonly string[] ObstNames = { "Treibgut-Haufen", "Schiffswrack", "Tangberg", "Felsbrocken" };
+        public static readonly string[] ObstNames = { "Müllberg", "Autowrack", "Bauschutt", "Polizeiabsperrung" };
         public static readonly float[][] ObstCost = { new float[] { 0, 0, 0, 0 }, new float[] { 60, 0, 0, 0 }, new float[] { 0, 40, 0, 0 }, new float[] { 100, 0, 0, 20 } };
         public static readonly float[] ObstTime = { 20, 60, 40, 90 };
         public const int ObstMax = 5;

@@ -293,7 +293,7 @@ namespace Pfahlstadt
         /// Leuchtturm. Wird auf das Deck der Mittelplattform gesetzt.
         public static GameObject Tower(int level, Transform parent, out Light lamp, out Transform beamPivot, out Material lampMat)
         {
-            var r = Root("Gezeitenturm", parent);
+            var r = Root("Haus des Bosses", parent);
             var red = MatLib.Lit(new Color(0.7f, 0.16f, 0.13f), 0.35f);
             var white = MatLib.Lit(new Color(0.92f, 0.92f, 0.88f), 0.35f);
             var dark = MatLib.Lit(new Color(0.12f, 0.13f, 0.15f), 0.5f, 0.6f);

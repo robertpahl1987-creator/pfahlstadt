@@ -227,12 +227,12 @@ namespace Pfahlstadt
 
             float fb = c.Freeboard;
             string fbCol = fb >= 0.5f ? "#8EF0A0" : fb >= 0f ? "#FFD27A" : "#FF6A6A";
-            string tide = c.WaterLevel < Colony.EbbLimit ? "Ebbe" : c.TideRising ? "Flut steigt" : "Wasser fällt";
+            string tide = c.WaterLevel < Colony.EbbLimit ? "ruhig" : c.TideRising ? "steigt" : "sinkt";
             GUI.Label(new Rect(x0, y, 704, 30),
-                $"Wasser <b>{c.WaterLevel:0.0} m</b> ({tide})   Deck {c.DeckHeight:0.0} m   Abstand <b><color={fbCol}>{(fb >= 0 ? "+" : "")}{fb:0.0} m</color></b>", stSmall);
-            string line2 = $"Siedler <b>{S.survivors}/{c.Capacity}</b>   Krank <b>{S.sick}</b>   Arbeit {Mathf.RoundToInt(c.Efficiency * 100)}%   Tag {S.days} · {Clock(S.dayTime)}";
-            if (c.Storm) line2 += "   <color=#FF6060><b>STURMFLUT!</b></color>";
-            else if (c.StormWarning) line2 += $"   <color=#FFC060>Sturm in {Mathf.CeilToInt(S.stormTimer)}s</color>";
+                $"Fahndung <b>{c.WaterLevel * 10f:0}</b> ({tide})   Tarnung {c.DeckHeight * 10f:0}   Vorsprung <b><color={fbCol}>{(fb >= 0 ? "+" : "")}{fb * 10f:0}</color></b>", stSmall);
+            string line2 = $"Gangster <b>{S.survivors}/{c.Capacity}</b>   Krank <b>{S.sick}</b>   Arbeit {Mathf.RoundToInt(c.Efficiency * 100)}%   Tag {S.days} · {Clock(S.dayTime)}";
+            if (c.Storm) line2 += "   <color=#FF6060><b>GROSSRAZZIA!</b></color>";
+            else if (c.StormWarning) line2 += $"   <color=#FFC060>Großrazzia in {Mathf.CeilToInt(S.stormTimer)}s</color>";
             GUI.Label(new Rect(x0, y + 30, 704, 30), line2, stSmall);
         }
 
@@ -260,7 +260,7 @@ namespace Pfahlstadt
             float h = 120f, y = VH - bottom - h;
             Panel(new Rect(0, y, VW, h + bottom));
             float x0 = VW / 2f - 352f, bw = 112f, step = 118.4f;
-            string[] names = { "Truppen", "Karte", "Allianz", "Belohnung", "Stadt", "Menü" };
+            string[] names = { "Truppen", "Karte", "Familie", "Belohnung", "Stadt", "Menü" };
             string[] keys = { "troops", "map", "ally", "rewards", "city", "menu" };
             var o = Online.I;
             for (int k = 0; k < 6; k++)
@@ -270,7 +270,7 @@ namespace Pfahlstadt
                 if (k == 1) { int n = o != null && o.Active ? o.Marches.Count : c.S2.marches.Count; n += c.S2.botMarches.Count; sub = o != null && o.Incoming > 0 ? "<color=#FF7A7A>Angriff!</color>" : n > 0 ? $"{n} unterwegs" : ""; }
                 if (k == 2) sub = o == null || !o.Active ? "offline" : o.HelpOpen > 0 ? $"<color=#8EF0A0>Hilfe {o.HelpOpen}</color>" : o.War != null ? "<color=#FF9A5A>Krieg</color>" : "";
                 if (k == 3) sub = RewardsReady(c) > 0 ? $"<color=#8EF0A0>{RewardsReady(c)} bereit</color>" : "";
-                if (k == 4) sub = c.TraderHere ? "<color=#FFD27A>Händler!</color>" : c.S2.researchIdx >= 0 ? "forscht" : "";
+                if (k == 4) sub = c.TraderHere ? "<color=#FFD27A>Hehler!</color>" : c.S2.researchIdx >= 0 ? "forscht" : "";
                 bool on = k == 5 ? panel == "set" : panel == keys[k];
                 string label = (on ? "<color=#FFE08A>" : "") + $"<size=19><b>{names[k]}</b></size>" + (on ? "</color>" : "") + (sub != "" ? $"\n<size=15>{sub}</size>" : "");
                 if (Btn(new Rect(x0 + step * k, y + 14, bw, 92), label))
@@ -364,12 +364,12 @@ namespace Pfahlstadt
             switch (d.Type)
             {
                 case BType.Gezeitenturm:
-                    yield return $"Deckhöhe der Stadt: <b>{Colony.DeckFor(L):0.00} m</b>  (nächste Stufe {Colony.DeckFor(L + 1):0.00} m)";
-                    yield return $"Leuchtfeuer verbraucht {Colony.BeaconWoodPerSec(L) * 60f:0} Holz/min";
+                    yield return $"Tarnung des Reviers: <b>{Colony.DeckFor(L) * 10f:0}</b>  (nächste Stufe {Colony.DeckFor(L + 1) * 10f:0})";
+                    yield return $"Anwerbung verbraucht {Colony.BeaconWoodPerSec(L) * 60f:0} Bargeld/min";
                     yield return $"Andere Gebäude bis Stufe {L}";
                     break;
                 case BType.Unterkunft:
-                    yield return $"Platz für <b>{6 * L}</b> Siedler";
+                    yield return $"Platz für <b>{6 * L}</b> Gangster";
                     break;
                 case BType.Kueche:
                     yield return $"Alle Produktion +{Mathf.Min(60, 6 * L)} %";
@@ -378,7 +378,7 @@ namespace Pfahlstadt
                     yield return $"Lagerplatz je Rohstoff: <b>{c.Storage}</b>";
                     break;
                 case BType.Damm:
-                    yield return $"Dammkrone: <b>{3.0f + 0.25f * L:0.00} m</b>" + (c.DamHolds ? "  ·  hält gerade die Flut ab" : "");
+                    yield return $"Schutz durch Anwälte: <b>{(3.0f + 0.25f * L) * 10f:0}</b>" + (c.DamHolds ? "  ·  hält gerade die Razzia ab" : "");
                     break;
                 case BType.Wahrzeichen:
                     yield return $"Alle Produktion +{2 * L} %";
@@ -387,7 +387,7 @@ namespace Pfahlstadt
                     yield return $"Heilung etwa {1 + 5 * L}× so schnell";
                     break;
                 case BType.Raeucherei:
-                    yield return $"Muschelverbrauch −{Mathf.Min(50, 8 * L)} %";
+                    yield return $"Essensverbrauch −{Mathf.Min(50, 8 * L)} %";
                     break;
                 default:
                     if (d.Produces >= 0)
@@ -404,7 +404,7 @@ namespace Pfahlstadt
         {
             float w = 704f, h = 680f;
             var r = Panel(new Rect(VW / 2f - w / 2f, VH / 2f - h / 2f, w, h));
-            if (Header(r, "Pfahlstadt – Menü")) { menu = false; return; }
+            if (Header(r, "Menü")) { menu = false; return; }
             var g = GraphicsQuality.I;
             float y = r.y + 72f;
             string[] lines =
@@ -431,7 +431,7 @@ namespace Pfahlstadt
             }
             y += 84f;
             GUI.Label(new Rect(r.x + 18, y, w - 36, 80),
-                "Tipp: Wattwandern geht nur bei Ebbe. Muscheln wachsen bei Ebbe, Taucher arbeiten bei Flut, Regenfänger lieben Stürme.", stTiny);
+                "Tipp: Beutezüge gehen nur, wenn es ruhig ist. Restaurants laufen bei Ruhe, Schmuggler bei Razzien, Tankstellen bei Großrazzien.", stTiny);
         }
     }
 }

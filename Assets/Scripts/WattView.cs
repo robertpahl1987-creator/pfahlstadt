@@ -16,7 +16,7 @@ namespace Pfahlstadt
 
         void Start()
         {
-            root = new GameObject("Watt").transform;
+            root = new GameObject("Hinterhöfe").transform;
             wood = MatLib.Lit(new Color(0.5f, 0.36f, 0.22f), 0.15f);
             mussel = MatLib.Lit(new Color(0.12f, 0.13f, 0.18f), 0.5f);
             pond = MatLib.Lit(new Color(0.3f, 0.6f, 0.8f), 0.8f);

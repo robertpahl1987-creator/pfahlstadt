@@ -66,7 +66,7 @@ namespace Pfahlstadt
                 if (sel) Dot(pos, 52, new Color(1f, 0.9f, 0.4f, 0.6f));
                 Dot(pos, 34, new Color(0.12f, 0.12f, 0.14f));
                 GUI.Label(new Rect(pos.x - 40, pos.y - 12, 80, 24), $"<b>{b.level}</b>", stTinyC);
-                if (sel || mr.width > 600) GUI.Label(new Rect(pos.x - 70, pos.y + 16, 140, 22), "Piraten", stTinyC);
+                if (sel || mr.width > 600) GUI.Label(new Rect(pos.x - 70, pos.y + 16, 140, 22), "Banditen", stTinyC);
                 if (HitButton(pos, 54)) { mapBot = b.id; mapTerr = -1; scrollY = 0; System.Array.Clear(form, 0, 5); }
             }
             // eigene Stadt
@@ -74,7 +74,7 @@ namespace Pfahlstadt
             Dot(home, 44, new Color(1f, 0.82f, 0.35f));
             GUI.Label(new Rect(home.x - 70, home.y + 20, 140, 22), "<b>Deine Stadt</b>", stTinyC);
             if (HitButton(home, 44)) { mapTerr = -1; mapBot = -1; }
-            GUI.Label(new Rect(mr.x + 8, mr.y + 6, mr.width - 16, 26), "Gelb: Insel · Grün: deine Insel · Schwarz: Piratenschiff", stTiny);
+            GUI.Label(new Rect(mr.x + 8, mr.y + 6, mr.width - 16, 26), "Gelb: Viertel · Grün: dein Viertel · Schwarz: Rivalenbande", stTiny);
         }
 
         float MapDetails(Colony c, float y)
@@ -84,13 +84,13 @@ namespace Pfahlstadt
             {
                 var b = s.bots.Find(x => x.id == mapBot);
                 if (b == null) { mapBot = -1; return y; }
-                y = Txt(y, $"<b>Piratenschiff „{b.name}“</b> · Stufe {b.level}", st);
+                y = Txt(y, $"<b>Rivalenbande „{b.name}“</b> · Stufe {b.level}", st);
                 y = Txt(y, $"Mannschaft: {Units.Text(b.u)}   (Abwehrkraft etwa {Mathf.RoundToInt(Units.Str(b.u, null, false, 0))})", stSmall);
                 Colony.BotReward(b.level, out var items, out var res, out var u, out var big);
                 y = Txt(y, $"Beute: {ItemStr(items)}  {Res4(res)}  {(big ? 3 : 1)} Abzeichen" + (Units.Sum(u) > 0 ? "  Überläufer: " + Units.Text(u) : ""), stTiny);
                 int stam = c.Stamina(out float next);
                 y = Txt(y, $"Ausdauer: <b>{stam}/{Colony.StamMax}</b>" + (stam < Colony.StamMax ? $" · nächster Punkt in {Defs.Time(next)}" : ""), stSmall);
-                y = Txt(y, "Tipp: Enterer sind stark gegen Schleuderer und Wattläufer, Harpuniere gegen Enterer, Schildwachen gegen Harpuniere, Schleuderer gegen Schildwachen.", stTiny);
+                y = Txt(y, "Tipp: Schläger sind stark gegen Brecher und Kuriere, Schützen gegen Schläger, Türsteher gegen Schützen, Brecher gegen Türsteher.", stTiny);
                 string blk = c.BotBlocker(b.id, form);
                 float tt = c.BotTravel(b, form, CapPick(c));
                 y = TroopForm(c, y, $"Fahrt etwa {Defs.Time(tt)} · Angriff {Mathf.RoundToInt(Units.Str(form, b.u, true, c.TideNow) * c.M.Atk * c.CapAtk(CapPick(c), c.TideNow))}");
@@ -105,7 +105,7 @@ namespace Pfahlstadt
                 y = Txt(y, $"Bonus für den Besitzer: <b>+{t.pct} % {Defs.ResNames[t.res]}</b>   ·   Entfernung {Defs.Time(Colony.TravelTime(t))}", stSmall);
                 if (t.owner == 1)
                 {
-                    y = Txt(y, $"<color=#8EF0A0>Deine Insel.</color> Besatzung: {Units.Text(t.gu)} (braucht nur halben Unterhalt). Piraten greifen eroberte Inseln manchmal an.", stSmall);
+                    y = Txt(y, $"<color=#8EF0A0>Dein Viertel.</color> Besatzung: {Units.Text(t.gu)} (braucht nur halben Unterhalt). Banditen greifen eroberte Viertel manchmal an.", stSmall);
                     if (Units.Sum(t.gu) > 0 && Btn(new Rect(0, y, W, 64), "Besatzung heimholen")) c.Withdraw(t.id);
                     if (Units.Sum(t.gu) > 0) y += 72f;
                     y = Sub(y, "Verstärkung schicken");
@@ -114,9 +114,9 @@ namespace Pfahlstadt
                     if (Btn(new Rect(0, y, W, 70), "<b>Verstärken</b>", blk == null)) { if (c.SendTroops(t.id, form, CapPick(c))) { System.Array.Clear(form, 0, 5); capSel = -1; } }
                     return y + 80f;
                 }
-                y = Txt(y, $"Piraten mit Stärke <b>{Mathf.RoundToInt(t.pirates)}</b>" + (t.pirates < t.bas ? $" (geschwächt, voll {t.bas:0})" : ""), st);
+                y = Txt(y, $"Banditen mit Stärke <b>{Mathf.RoundToInt(t.pirates)}</b>" + (t.pirates < t.bas ? $" (geschwächt, voll {t.bas:0})" : ""), st);
                 string sb = c.ScoutBlocker();
-                if (Btn(new Rect(0, y, W, 60), "<size=19>Späher schicken (40 Muscheln, 20 Altmetall)</size>", sb == null)) c.SendScout(t.id);
+                if (Btn(new Rect(0, y, W, 60), "<size=19>Späher schicken (40 Essen, 20 Waffen)</size>", sb == null)) c.SendScout(t.id);
                 y += 68f;
                 float tt = c.MarchTime(Colony.TravelTime(t), form, CapPick(c));
                 y = TroopForm(c, y, $"Fahrt etwa {Defs.Time(tt)} · Angriff {Mathf.RoundToInt(Units.Str(form, null, true, c.TideNow) * c.M.Atk * c.CapAtk(CapPick(c), c.TideNow))} gegen {Mathf.RoundToInt(t.pirates)}");
@@ -125,8 +125,8 @@ namespace Pfahlstadt
                 if (ab != null && ab != "Keine Truppen ausgewählt") GUI.Label(new Rect(0, y + 74, W, 30), $"<color=#FF8A8A>{ab}</color>", stTiny);
                 return y + 110f;
             }
-            y = Txt(y, "Tippe auf eine Insel oder ein Piratenschiff. Eroberte Inseln bringen dauerhaft mehr Rohstoffe, Piratenschiffe Beschleuniger, Abzeichen und Schmiedeeisen.", stSmall);
-            y = Txt(y, $"Gezeiten jetzt: <b>{Units.TideName[c.TideNow + 1]}</b>. Bei Ebbe sind Wattläufer stark, bei Flut Enterer und Harpuniere.", stSmall);
+            y = Txt(y, "Tippe auf ein Viertel oder eine Rivalenbande. Eroberte Viertel bringen dauerhaft mehr Rohstoffe, Rivalenbanden Beschleuniger, Abzeichen und Schmiedeeisen.", stSmall);
+            y = Txt(y, $"Lage jetzt: <b>{Units.TideName[c.TideNow + 1]}</b>. Bei Ruhe sind Kuriere stark, bei Razzia Schläger und Schützen.", stSmall);
             if (s.marches.Count + s.botMarches.Count == 0) return Txt(y, "Keine Trupps unterwegs.", stSmall);
             y = Sub(y, "Unterwegs");
             foreach (var m in s.marches)
@@ -163,13 +163,13 @@ namespace Pfahlstadt
                 if (Btn(new Rect(586, y, W - 586, 56), "<size=17>Alle</size>")) form[u] = s.troops[u];
                 y += 62f;
             }
-            if (Units.Sum(s.troops) <= 0) y = Txt(y, "<color=#FF8A8A>Keine Krieger zu Hause.</color>", stSmall);
+            if (Units.Sum(s.troops) <= 0) y = Txt(y, "<color=#FF8A8A>Keine Kämpfer zu Hause.</color>", stSmall);
             // Kapitän
             var free = new List<int>();
             for (int k = 0; k < 5; k++) if (c.CapFree(k)) free.Add(k);
             if (free.Count > 0)
             {
-                GUI.Label(new Rect(0, y + 10, 140, 36), "Kapitän:", stSmall);
+                GUI.Label(new Rect(0, y + 10, 140, 36), "Capo:", stSmall);
                 float bw = (W - 140) / (free.Count + 1);
                 if (Btn(new Rect(140, y, bw - 6, 54), capSel < 0 ? "<color=#FFE08A><b>keiner</b></color>" : "<size=17>keiner</size>")) capSel = -1;
                 for (int i = 0; i < free.Count; i++)
@@ -181,8 +181,8 @@ namespace Pfahlstadt
                 if (capSel >= 0) y = Txt(y, Prog.Captains[capSel].Text, stTiny);
             }
             int sum = Units.Sum(form);
-            string fleet = c.S2.boats > 0 ? (c.FleetFits(form) ? " · passt auf die Flotte (schneller, mehr Beute)" : $" · Flotte fasst {c.S2.boats * Prog.BoatCap}") : "";
-            y = Txt(y, $"Ausgewählt: <b>{sum}</b> Krieger{fleet}" + (info != "" ? "\n" + info : ""), stSmall);
+            string fleet = c.S2.boats > 0 ? (c.FleetFits(form) ? " · passt auf die Fuhrpark (schneller, mehr Beute)" : $" · Fuhrpark fasst {c.S2.boats * Prog.BoatCap}") : "";
+            y = Txt(y, $"Ausgewählt: <b>{sum}</b> Kämpfer{fleet}" + (info != "" ? "\n" + info : ""), stSmall);
             return y + 4f;
         }
     }
