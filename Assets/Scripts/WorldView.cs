@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Pfahlstadt
 {
-    /// Baut und animiert die 3D-Welt: Watt, Wasser, Pfahlplattformen, Gebäude, Wetter, Licht.
+    /// Baut und animiert die 3D-Welt: Stadtviertel, Straßen, Gebäude, Polizei, Wetter, Licht.
     public class WorldView : MonoBehaviour
     {
         public static WorldView I { get; private set; }
@@ -18,7 +18,10 @@ namespace Pfahlstadt
         readonly int[] shownLevel = new int[Colony.PlotCount];
         readonly bool[] shownBuilding = new bool[Colony.PlotCount];
         readonly List<Villager> villagers = new List<Villager>();
-        readonly List<Transform> buoys = new List<Transform>();
+        readonly List<Transform> police = new List<Transform>();
+        readonly List<Transform> traffic = new List<Transform>();
+        Material sirenRed, sirenBlue;
+        public const float Ground = 0.15f;
 
         Transform envRoot, infraRoot, villagerRoot, selRoot, water, waterMark;
         Light sun, lamp;
@@ -66,8 +69,7 @@ namespace Pfahlstadt
 
         public static Vector3 LabelPos(int i)
         {
-            float deck = Colony.I != null ? Colony.I.DeckHeight : 3f;
-            return PlotPos(i) + Vector3.up * (deck + (i == 0 ? 16f : 6.5f));
+            return PlotPos(i) + Vector3.up * (Ground + (i == 0 ? 16f : 9f));
         }
 
         void Awake() { I = this; }
@@ -117,75 +119,33 @@ namespace Pfahlstadt
                 RenderSettings.skybox = sky;
             }
 
-            // Wattboden
-            Visuals.Prim(PrimitiveType.Plane, envRoot, Vector3.zero, new Vector3(70, 1, 70), MatLib.Lit(Visuals.WetSand, 0.55f));
-
-            // Sandbänke (tauchen bei Ebbe auf)
-            var sand = MatLib.Lit(Visuals.Sand, 0.25f);
-            for (int i = 0; i < 34; i++)
+            // Asphalt, Platz in der Mitte, ferne Hochhäuser
+            Visuals.Prim(PrimitiveType.Plane, envRoot, Vector3.zero, new Vector3(70, 1, 70), MatLib.Lit(City.Asphalt, 0.45f));
+            Visuals.Prim(PrimitiveType.Cylinder, envRoot, new Vector3(0, 0.04f, 0), new Vector3(24f, 0.04f, 24f), MatLib.Lit(new Color(0.45f, 0.42f, 0.38f), 0.2f));
+            for (int i = 0; i < 70; i++)
             {
-                float a = R(0, Mathf.PI * 2f), d = R(36f, 210f);
-                Visuals.Prim(PrimitiveType.Sphere, envRoot, new Vector3(Mathf.Sin(a) * d, -0.35f, Mathf.Cos(a) * d),
-                    new Vector3(R(18, 55), R(1.6f, 2.8f), R(12, 36)), sand, new Vector3(0, R(0, 180), 0));
-            }
-
-            // Dünen-Inseln am Horizont mit Strandhafer
-            var grass = MatLib.Lit(new Color(0.55f, 0.58f, 0.32f), 0.05f);
-            for (int i = 0; i < 7; i++)
-            {
-                float a = i / 7f * Mathf.PI * 2f + R(-0.2f, 0.2f), d = R(230f, 300f);
+                float a = R(0, Mathf.PI * 2f), d = R(120f, 260f);
                 var c = new Vector3(Mathf.Sin(a) * d, 0, Mathf.Cos(a) * d);
-                Visuals.Prim(PrimitiveType.Sphere, envRoot, c, new Vector3(R(70, 120), R(16, 26), R(35, 60)), sand, new Vector3(0, a * Mathf.Rad2Deg, 0));
-                for (int k = 0; k < 10; k++)
-                    Visuals.MeshObj(Visuals.Cone, envRoot, c + new Vector3(R(-25, 25), R(6, 9), R(-12, 12)), new Vector3(R(5, 9), R(3, 6), R(5, 9)), grass);
+                float h = R(18f, 80f) * (d < 160 ? 0.7f : 1f), w = R(12f, 26f), dd = R(12f, 26f);
+                var col = Color.Lerp(new Color(0.18f, 0.17f, 0.19f), new Color(0.42f, 0.3f, 0.26f), R(0, 1));
+                var b = Visuals.Prim(PrimitiveType.Cube, envRoot, c + Vector3.up * h / 2f, new Vector3(w, h, dd), MatLib.Lit(col, 0.2f));
+                b.transform.rotation = Quaternion.LookRotation(-c.normalized);
+                // Fensterbänder
+                int bands = Mathf.Clamp((int)(h / 7f), 2, 10);
+                for (int k = 0; k < bands; k++)
+                    if (R(0, 1) < 0.6f)
+                        Visuals.Prim(PrimitiveType.Cube, b.transform, new Vector3(R(-0.25f, 0.25f), (k + 0.5f) / bands - 0.5f, 0.505f), new Vector3(R(0.2f, 0.7f), 0.35f / bands, 0.01f), MatLib.Glow(City.WinWarm, 0.6f + 0.4f * (k % 3)));
+                if (h > 55f) Visuals.Prim(PrimitiveType.Cylinder, envRoot, c + Vector3.up * (h + 4f), new Vector3(0.4f, 4f, 0.4f), MatLib.Lit(City.Iron));
             }
-
-            // Pricken: Birkenstangen markieren eine Fahrrinne
-            var prick = MatLib.Lit(new Color(0.35f, 0.3f, 0.25f));
-            for (int side = -1; side <= 1; side += 2)
-                for (int i = 0; i < 16; i++)
-                {
-                    var p = new Vector3(side * (6f + i * 0.6f) + 40f, 0, -40f - i * 11f);
-                    Visuals.Prim(PrimitiveType.Cylinder, envRoot, p + Vector3.up * 2f, new Vector3(0.12f, 2f, 0.12f), prick);
-                    Visuals.Prim(PrimitiveType.Sphere, envRoot, p + Vector3.up * 4.1f, new Vector3(0.6f, 0.8f, 0.6f), prick);
-                }
-
-            // altes Wrack
-            var hull = MatLib.Lit(new Color(0.22f, 0.17f, 0.13f), 0.15f);
-            var wreck = new GameObject("Wrack").transform;
-            wreck.SetParent(envRoot, false);
-            wreck.localPosition = new Vector3(-70f, 0, -55f);
-            wreck.localRotation = Quaternion.Euler(0, 35, 12);
-            Visuals.Prim(PrimitiveType.Cube, wreck, new Vector3(0, 0.6f, 0), new Vector3(5f, 1.4f, 18f), hull);
-            for (int i = 0; i < 7; i++)
-            {
-                float z = -7f + i * 2.3f;
-                Visuals.Prim(PrimitiveType.Cube, wreck, new Vector3(-2.6f, 2.2f, z), new Vector3(0.35f, 3.2f, 0.35f), hull, new Vector3(0, 0, -12));
-                Visuals.Prim(PrimitiveType.Cube, wreck, new Vector3(2.6f, 2.0f, z), new Vector3(0.35f, 2.6f + (i % 3) * 0.6f, 0.35f), hull, new Vector3(0, 0, 12));
-            }
-            Visuals.Prim(PrimitiveType.Cylinder, wreck, new Vector3(0, 4.5f, 2f), new Vector3(0.5f, 4.5f, 0.5f), hull, new Vector3(18, 0, 0));
-
             StaticBatchingUtility.Combine(envRoot.gameObject);
 
-            // Bojen (bewegen sich mit dem Wasser, deshalb nicht statisch)
-            var buoyRoot = new GameObject("Bojen").transform;
-            for (int i = 0; i < 8; i++)
-            {
-                float a = R(0, Mathf.PI * 2f), d = R(32f, 70f);
-                var b = new GameObject("Boje").transform;
-                b.SetParent(buoyRoot, false);
-                b.position = new Vector3(Mathf.Sin(a) * d, 0, Mathf.Cos(a) * d);
-                var col = i % 2 == 0 ? new Color(0.8f, 0.15f, 0.12f) : new Color(0.15f, 0.55f, 0.25f);
-                Visuals.Prim(PrimitiveType.Cylinder, b, new Vector3(0, 0.3f, 0), new Vector3(0.9f, 0.5f, 0.9f), MatLib.Lit(col, 0.4f));
-                Visuals.MeshObj(Visuals.Cone, b, new Vector3(0, 0.8f, 0), new Vector3(0.8f, 1.1f, 0.8f), MatLib.Lit(col, 0.4f));
-                Visuals.Prim(PrimitiveType.Sphere, b, new Vector3(0, 2f, 0), Vector3.one * 0.25f, MatLib.Glow(new Color(1f, 0.9f, 0.6f), 2f));
-                buoys.Add(b);
-            }
-
-            // Wasser
-            water = Visuals.Prim(PrimitiveType.Plane, null, Vector3.zero, new Vector3(70, 1, 70), MatLib.Water(new Color(0.08f, 0.4f, 0.62f, 0.8f))).transform;
-            water.name = "Wasser";
-            water.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            // Polizei und Verkehr auf der Ringstraße
+            sirenRed = new Material(MatLib.Glow(new Color(1f, 0.1f, 0.1f), 3f));
+            sirenBlue = new Material(MatLib.Glow(new Color(0.15f, 0.3f, 1f), 3f));
+            var cars = new GameObject("Verkehr").transform;
+            for (int i = 0; i < 8; i++) { var pc = City.PoliceCar(cars, sirenRed, sirenBlue); pc.gameObject.SetActive(false); police.Add(pc); }
+            Color[] carCols = { new Color(0.05f, 0.05f, 0.06f), new Color(0.4f, 0.05f, 0.07f), new Color(0.75f, 0.7f, 0.6f), new Color(0.1f, 0.2f, 0.35f), new Color(0.15f, 0.3f, 0.2f) };
+            for (int i = 0; i < 6; i++) traffic.Add(City.Car(cars, Vector3.zero, 0, carCols[i % carCols.Length], false));
 
             // Regen
             rain = Visuals.NewPS("Regen", null, Vector3.zero, MatLib.Particle(false));
@@ -205,9 +165,6 @@ namespace Pfahlstadt
             rr.lengthScale = 1f;
             rain.Play();
 
-            // Möwen
-            var gulls = new GameObject("Möwen").transform;
-            for (int i = 0; i < 7; i++) Gull.Create(gulls);
 
             villagerRoot = new GameObject("Gangster").transform;
 
@@ -237,76 +194,64 @@ namespace Pfahlstadt
             }
         }
 
-        /// Plattformen, Pfähle, Stege und Pegel – wird neu gebaut, wenn der Turm die Stadt anhebt.
+        /// Straßen, Bürgersteige, Grundstücke und Laternen – wird neu gebaut, wenn das Revier wächst.
         void BuildInfra(float deck)
         {
             shownBuilt = Colony.I.BuiltCount;
             shownWall = Colony.I.Levels(BType.Festungsmauer);
             shownDam = Colony.I.Levels(BType.Damm);
             if (infraRoot != null) Destroy(infraRoot.gameObject);
-            infraRoot = new GameObject("Pfahlwerk").transform;
-            var plank = MatLib.Lit(Visuals.Plank, 0.2f);
-            var post = MatLib.Lit(Visuals.Tar, 0.35f);
-            var algae = MatLib.Lit(new Color(0.18f, 0.28f, 0.2f), 0.6f);
-            float postLen = deck + 1f;
-            float postY = (deck - 1f) / 2f;
+            infraRoot = new GameObject("Straßen").transform;
+            var road = MatLib.Lit(new Color(0.13f, 0.13f, 0.15f), 0.55f);
+            var walk = MatLib.Lit(City.Sidewalk, 0.15f);
+            var curb = MatLib.Lit(new Color(0.68f, 0.67f, 0.64f), 0.15f);
+            var line = MatLib.Lit(new Color(0.9f, 0.85f, 0.55f), 0.3f);
+            float A = Colony.I.AreaRadius;
 
-            // Mittelplattform auf Steinsockel
-            Visuals.Prim(PrimitiveType.Cylinder, infraRoot, new Vector3(0, deck - 0.15f, 0), new Vector3(19f, 0.15f, 19f), plank);
-            Visuals.Prim(PrimitiveType.Cylinder, infraRoot, new Vector3(0, (deck - 1.05f) / 2f, 0), new Vector3(7f, (deck + 0.95f) / 2f, 7f), MatLib.Lit(new Color(0.38f, 0.38f, 0.4f), 0.2f));
-            for (int i = 0; i < 18; i++)
+            // Ringstraßen zwischen den Grundstücks-Ringen
+            foreach (float rr in new[] { 13.5f, 27f, 40.5f })
             {
-                float a = i * Mathf.PI * 2f / 18f;
-                var p = new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)) * 8.8f;
-                Visuals.Prim(PrimitiveType.Cylinder, infraRoot, p + Vector3.up * postY, new Vector3(0.5f, postLen / 2f, 0.5f), post);
-                Visuals.Prim(PrimitiveType.Cylinder, infraRoot, p + Vector3.up * 0.4f, new Vector3(0.56f, 0.6f, 0.56f), algae);
-                // Geländer-Pfosten
-                if (i % 3 != 0) Visuals.Prim(PrimitiveType.Cube, infraRoot, p * 1.05f + Vector3.up * (deck + 0.5f), new Vector3(0.12f, 1f, 0.12f), post);
+                if (rr > A + 4f) continue;
+                int seg = Mathf.RoundToInt(rr * 1.6f);
+                for (int k = 0; k < seg; k++)
+                {
+                    float a = (k + 0.5f) * Mathf.PI * 2f / seg;
+                    var p = new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)) * rr;
+                    float len = 2f * Mathf.PI * rr / seg + 0.15f;
+                    var g = Visuals.Prim(PrimitiveType.Cube, infraRoot, p + Vector3.up * 0.06f, new Vector3(len, 0.1f, 5.5f), road);
+                    g.transform.rotation = Quaternion.Euler(0, a * Mathf.Rad2Deg + 90f, 0);
+                    if (k % 2 == 0)
+                    {
+                        var l = Visuals.Prim(PrimitiveType.Cube, infraRoot, p + Vector3.up * 0.12f, new Vector3(len * 0.5f, 0.02f, 0.14f), line);
+                        l.transform.rotation = g.transform.rotation;
+                    }
+                }
             }
 
-            // Bauplätze mit Stegen
+            // Grundstücke mit Bürgersteig und Zufahrt zur Mitte
             for (int i = 1; i < Defs.Wall; i++)
             {
                 if (!PlotVisible(Colony.I, i)) { plotRoots[i].gameObject.SetActive(false); continue; }
                 plotRoots[i].gameObject.SetActive(true);
-                float stegLen = Mathf.Max(3f, PlotRadius(i) - 4f - 9.3f);
-                var root = new GameObject("Plattform").transform;
+                var root = new GameObject("Grundstück").transform;
                 root.SetParent(infraRoot, false);
                 root.position = PlotPos(i);
                 root.rotation = plotRoots[i].rotation;
-                Visuals.Prim(PrimitiveType.Cube, root, new Vector3(0, deck - 0.15f, 0), new Vector3(8f, 0.3f, 8f), plank);
-                for (int k = 0; k < 9; k++)
-                {
-                    var lp = new Vector3((k % 3 - 1) * 3.6f, 0, (k / 3 - 1) * 3.6f);
-                    Visuals.Prim(PrimitiveType.Cylinder, root, lp + Vector3.up * postY, new Vector3(0.42f, postLen / 2f, 0.42f), post);
-                    Visuals.Prim(PrimitiveType.Cylinder, root, lp + Vector3.up * 0.4f, new Vector3(0.48f, 0.6f, 0.48f), algae);
-                }
-                // Steg vom Bauplatz zur Mitte (lokal +z)
-                Visuals.Prim(PrimitiveType.Cube, root, new Vector3(0, deck - 0.1f, 4f + stegLen / 2f), new Vector3(2.2f, 0.2f, stegLen), plank);
-                for (int k = 0; k < Mathf.Max(2, (int)(stegLen / 3.5f)); k++)
-                {
-                    float z = 6f + k * 3f;
-                    Visuals.Prim(PrimitiveType.Cylinder, root, new Vector3(-1f, postY, z), new Vector3(0.3f, postLen / 2f, 0.3f), post);
-                    Visuals.Prim(PrimitiveType.Cylinder, root, new Vector3(1f, postY, z), new Vector3(0.3f, postLen / 2f, 0.3f), post);
-                }
-                Visuals.Prim(PrimitiveType.Cube, root, new Vector3(-1.1f, deck + 0.55f, 4f + stegLen / 2f), new Vector3(0.08f, 0.08f, stegLen), post);
-                Visuals.Prim(PrimitiveType.Cube, root, new Vector3(1.1f, deck + 0.55f, 4f + stegLen / 2f), new Vector3(0.08f, 0.08f, stegLen), post);
+                Visuals.Prim(PrimitiveType.Cube, root, new Vector3(0, Ground / 2f, 0), new Vector3(8.6f, Ground, 8.6f), walk);
+                Visuals.Prim(PrimitiveType.Cube, root, new Vector3(0, Ground / 2f + 0.01f, 4.3f), new Vector3(8.6f, Ground + 0.02f, 0.25f), curb);
+                City.Lamp(root, new Vector3(3.9f, Ground, 4f));
+                float stub = Mathf.Max(0f, PlotRadius(i) - 4.3f - (i < Defs.Inner ? 16.2f : i < Defs.Ring3 ? 29.7f : 43.2f));
+                if (stub > 0.5f) Visuals.Prim(PrimitiveType.Cube, root, new Vector3(0, 0.06f, 4.3f + stub / 2f), new Vector3(3.2f, 0.1f, stub), road);
             }
+            // Zufahrt vom Platz nach Süden (Tor)
+            Visuals.Prim(PrimitiveType.Cube, infraRoot, new Vector3(0, 0.06f, -(WallRadius + 13.5f) / 2f), new Vector3(6f, 0.1f, WallRadius - 13.5f + 8f), road);
             BuildDefenses(deck);
-
-            // Pegel-Latte mit Markierung der Deckhöhe
-            float pa = 15f * Mathf.Deg2Rad;
-            var pegel = new Vector3(Mathf.Sin(pa), 0, Mathf.Cos(pa)) * 9.8f;
-            for (int k = 0; k < 10; k++)
-                Visuals.Prim(PrimitiveType.Cube, infraRoot, pegel + Vector3.up * (k + 0.5f), new Vector3(0.35f, 1f, 0.12f),
-                    MatLib.Lit(k % 2 == 0 ? new Color(0.95f, 0.95f, 0.92f) : new Color(0.1f, 0.1f, 0.12f), 0.3f));
-            Visuals.Prim(PrimitiveType.Cube, infraRoot, pegel + Vector3.up * deck, new Vector3(0.6f, 0.08f, 0.2f), MatLib.Glow(new Color(1f, 0.25f, 0.2f), 2f));
 
             StaticBatchingUtility.Combine(infraRoot.gameObject);
 
             for (int i = 0; i < Colony.PlotCount; i++)
             {
-                var p = PlotPos(i); p.y = deck;
+                var p = PlotPos(i); p.y = Ground;
                 plotRoots[i].position = p;
             }
             shownDeck = deck;
@@ -314,16 +259,31 @@ namespace Pfahlstadt
 
         int shownBuilt = -1, shownWall = -1, shownDam = -1;
 
-        /// Festungsmauer mit Tor (Süden) und Damm ganz außen – Ringe um das ganze Gelände
+        /// Reviermauer mit Tor (Süden): Bauzaun → Backstein → Beton mit Stacheldraht. Außen die Ringstraße der Polizei.
         void BuildDefenses(float deck)
         {
             var c = Colony.I;
-            int wall = c.Levels(BType.Festungsmauer), dam = c.Levels(BType.Damm);
+            int wall = c.Levels(BType.Festungsmauer);
+            // äußere Ringstraße (hier fährt die Polizei Streife)
+            {
+                float R = WallRadius + 7f;
+                var road = MatLib.Lit(new Color(0.13f, 0.13f, 0.15f), 0.55f);
+                int seg = 80;
+                for (int k = 0; k < seg; k++)
+                {
+                    float a = (k + 0.5f) * Mathf.PI * 2f / seg;
+                    var p = new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)) * R;
+                    var g = Visuals.Prim(PrimitiveType.Cube, infraRoot, p + Vector3.up * 0.06f, new Vector3(2f * Mathf.PI * R / seg + 0.2f, 0.1f, 7f), road);
+                    g.transform.rotation = Quaternion.Euler(0, a * Mathf.Rad2Deg + 90f, 0);
+                    if (k % 4 == 0) City.Lamp(infraRoot, new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)) * (R + 4.2f));
+                }
+            }
             if (wall > 0)
             {
-                float R = WallRadius, h = 2.5f + 0.15f * wall;
-                Color col = wall <= 6 ? new Color(0.45f, 0.34f, 0.22f) : wall <= 13 ? new Color(0.55f, 0.53f, 0.5f) : new Color(0.42f, 0.42f, 0.45f);
-                var m = MatLib.Lit(col, 0.15f);
+                float R = WallRadius, h = wall <= 6 ? 2.2f : 2.8f + 0.12f * wall;
+                Color col = wall <= 6 ? new Color(0.5f, 0.5f, 0.52f) : wall <= 13 ? City.Brick : City.Concrete;
+                var m = MatLib.Lit(col, wall <= 6 ? 0.4f : 0.12f, wall <= 6 ? 0.5f : 0f);
+                var post = MatLib.Lit(City.Iron, 0.4f, 0.5f);
                 int seg = 72;
                 for (int k = 0; k < seg; k++)
                 {
@@ -331,50 +291,31 @@ namespace Pfahlstadt
                     if (Mathf.Abs(Mathf.DeltaAngle(a * Mathf.Rad2Deg, 180f)) < 5f) continue;   // Tor im Süden
                     var p = new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)) * R;
                     float len = 2f * Mathf.PI * R / seg + 0.1f;
-                    var g = Visuals.Prim(PrimitiveType.Cube, infraRoot, p + Vector3.up * (deck + h / 2f - 1f), new Vector3(len, h + 2f, 0.9f), m);
-                    g.transform.rotation = Quaternion.Euler(0, a * Mathf.Rad2Deg + 90f, 0);
+                    var rot = Quaternion.Euler(0, a * Mathf.Rad2Deg + 90f, 0);
+                    var g = Visuals.Prim(PrimitiveType.Cube, infraRoot, p + Vector3.up * (h / 2f), new Vector3(len, h, wall <= 6 ? 0.06f : 0.7f), m);
+                    g.transform.rotation = rot;
+                    if (k % 2 == 0) { var ps = Visuals.Prim(PrimitiveType.Cube, infraRoot, p + Vector3.up * (h / 2f + 0.1f), new Vector3(0.25f, h + 0.2f, wall <= 6 ? 0.25f : 0.85f), wall <= 6 ? post : m); ps.transform.rotation = rot; }
+                    if (wall >= 14)
+                    {
+                        var wire = Visuals.Prim(PrimitiveType.Cylinder, infraRoot, p + Vector3.up * (h + 0.3f), new Vector3(0.3f, len / 2f, 0.3f), MatLib.Lit(new Color(0.35f, 0.35f, 0.37f), 0.6f, 0.8f));
+                        wire.transform.rotation = rot * Quaternion.Euler(0, 0, 90);
+                    }
                 }
-                // Torbogen
+                // Tor mit Pfeilern und Eisengitter
                 var gate = new Vector3(0, 0, -R);
-                Visuals.Prim(PrimitiveType.Cube, infraRoot, gate + new Vector3(-3.2f, deck + h / 2f + 0.5f, 0), new Vector3(1.4f, h + 3f, 1.4f), m);
-                Visuals.Prim(PrimitiveType.Cube, infraRoot, gate + new Vector3(3.2f, deck + h / 2f + 0.5f, 0), new Vector3(1.4f, h + 3f, 1.4f), m);
-                Visuals.Prim(PrimitiveType.Cube, infraRoot, gate + new Vector3(0, deck + h + 1.5f, 0), new Vector3(7.8f, 1f, 1.4f), m);
-            }
-            if (dam > 0)
-            {
-                float R = DamRadius, top = c.DamTop;
-                var m = MatLib.Lit(new Color(0.35f, 0.42f, 0.25f), 0.1f);
-                int seg = 90;
-                for (int k = 0; k < seg; k++)
-                {
-                    float a = (k + 0.5f) * Mathf.PI * 2f / seg;
-                    var p = new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)) * R;
-                    float len = 2f * Mathf.PI * R / seg + 0.2f;
-                    var g = Visuals.Prim(PrimitiveType.Cube, infraRoot, p + Vector3.up * (top / 2f - 0.5f), new Vector3(len, top + 1f, 4f), m);
-                    g.transform.rotation = Quaternion.Euler(0, a * Mathf.Rad2Deg + 90f, 0);
-                }
+                var pillar = MatLib.Lit(wall <= 6 ? City.Concrete : col, 0.15f);
+                Visuals.Prim(PrimitiveType.Cube, infraRoot, gate + new Vector3(-3.2f, h / 2f + 0.5f, 0), new Vector3(1.2f, h + 1f, 1.2f), pillar);
+                Visuals.Prim(PrimitiveType.Cube, infraRoot, gate + new Vector3(3.2f, h / 2f + 0.5f, 0), new Vector3(1.2f, h + 1f, 1.2f), pillar);
+                Visuals.Prim(PrimitiveType.Sphere, infraRoot, gate + new Vector3(-3.2f, h + 1.3f, 0), Vector3.one * 0.6f, MatLib.Glow(City.WinWarm, 2f));
+                Visuals.Prim(PrimitiveType.Sphere, infraRoot, gate + new Vector3(3.2f, h + 1.3f, 0), Vector3.one * 0.6f, MatLib.Glow(City.WinWarm, 2f));
+                for (int k = 0; k < 9; k++) Visuals.Prim(PrimitiveType.Cylinder, infraRoot, gate + new Vector3(-2.4f + k * 0.6f, h / 2f, 0), new Vector3(0.08f, h / 2f, 0.08f), post);
+                Visuals.Prim(PrimitiveType.Cube, infraRoot, gate + new Vector3(0, h - 0.1f, 0), new Vector3(5.4f, 0.15f, 0.12f), post);
             }
             for (int i = Defs.Wall; i < Colony.PlotCount; i++)
             {
                 bool show = i == Defs.Wall || i == Defs.Dam || wall > 0;
                 plotRoots[i].gameObject.SetActive(show);
             }
-        }
-
-        static GameObject DefenseTower(Transform parent, int level)
-        {
-            var r = new GameObject("Wachposten").transform;
-            r.SetParent(parent, false);
-            var stone = MatLib.Lit(new Color(0.5f, 0.49f, 0.47f), 0.15f);
-            float h = 4f + 0.2f * level;
-            Visuals.Prim(PrimitiveType.Cylinder, r, new Vector3(0, h / 2f, 0), new Vector3(3f, h / 2f, 3f), stone);
-            for (int k = 0; k < 8; k++)
-            {
-                float a = k * Mathf.PI / 4f;
-                Visuals.Prim(PrimitiveType.Cube, r, new Vector3(Mathf.Sin(a) * 1.35f, h + 0.35f, Mathf.Cos(a) * 1.35f), new Vector3(0.6f, 0.7f, 0.6f), stone);
-            }
-            Visuals.Prim(PrimitiveType.Cube, r, new Vector3(0, h + 0.6f, 0), new Vector3(0.2f, 0.2f, 2.4f), MatLib.Lit(Visuals.Tar), new Vector3(-15, 0, 0));
-            return r.gameObject;
         }
 
         // ---------------- Aktualisierung ----------------
@@ -423,28 +364,45 @@ namespace Pfahlstadt
             var root = plotRoots[i];
 
             if (i == 0)
-                visuals[0] = Visuals.Tower(Mathf.Max(1, p.level), root, out lamp, out beam, out lampMat);
-            else if (p.type >= 0 && p.level > 0 && i < Defs.Wall)
-                visuals[i] = Visuals.Building((BType)p.type, p.level, root);
+                visuals[0] = City.Villa(Mathf.Max(1, p.level), root, out lamp, out beam, out lampMat);
+            else if (p.type >= 0 && p.level > 0 && (i < Defs.Wall || i == Defs.Dam))
+                visuals[i] = City.Building((BType)p.type, p.level, root);
             else if (p.type == (int)BType.Abwehrturm && p.level > 0)
-                visuals[i] = DefenseTower(root, p.level);
+                visuals[i] = City.GuardPost(root, p.level);
 
             if (shownBuilding[i])
                 scaffolds[i] = Visuals.Scaffold(root, i == 0 ? 4.5f : 3f, p.level == 0, out ghosts[i]);
         }
 
+        /// Statt Wasser: Polizei. Je höher die Fahndung, desto mehr Streifenwagen mit Blaulicht, bei Großrazzia alle.
         void UpdateWater(Colony c)
         {
-            float wave = Mathf.Sin(Time.time * 0.9f) * 0.05f + Mathf.Sin(Time.time * 2.3f) * 0.03f * (1f + 4f * stormBlend);
-            float y = c.WaterLevel + wave;
-            water.position = new Vector3(0, y, 0);
-            for (int i = 0; i < buoys.Count; i++)
+            float heat = Mathf.Clamp01(c.WaterLevel / 5f);
+            int want = Mathf.Clamp(Mathf.RoundToInt(heat * 5f) + (c.Storm ? 3 : 0), 0, police.Count);
+            float R = WallRadius + 7f, t = Time.time;
+            for (int i = 0; i < police.Count; i++)
             {
-                var b = buoys[i];
-                var p = b.position;
-                p.y = Mathf.Max(0f, y) - 0.2f + Mathf.Sin(Time.time * 1.5f + i) * 0.1f;
-                b.position = p;
-                b.rotation = Quaternion.Euler(Mathf.Sin(Time.time * 1.2f + i) * (6f + 14f * stormBlend), 0, Mathf.Cos(Time.time + i) * (6f + 14f * stormBlend));
+                var pc = police[i];
+                bool on = i < want;
+                if (pc.gameObject.activeSelf != on) pc.gameObject.SetActive(on);
+                if (!on) continue;
+                float a = t * (0.06f + 0.012f * (i % 3)) + i * Mathf.PI * 2f / police.Count;
+                var p = new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)) * (R + (i % 2 == 0 ? -1.6f : 1.6f));
+                pc.position = p + Vector3.up * 0.1f;
+                pc.rotation = Quaternion.LookRotation(new Vector3(Mathf.Cos(a), 0, -Mathf.Sin(a)));
+            }
+            for (int i = 0; i < traffic.Count; i++)
+            {
+                float a = -t * (0.05f + 0.01f * i) + i * 1.1f;
+                var p = new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)) * (R + (i % 2 == 0 ? 1.6f : -1.6f));
+                traffic[i].position = p + Vector3.up * 0.1f;
+                traffic[i].rotation = Quaternion.LookRotation(new Vector3(-Mathf.Cos(a), 0, Mathf.Sin(a)));
+            }
+            bool phase = Mathf.Repeat(t * 3f, 1f) < 0.5f;
+            if (sirenRed.HasProperty("_EmissionColor"))
+            {
+                sirenRed.SetColor("_EmissionColor", new Color(1f, 0.1f, 0.1f) * (phase ? 4f : 0.2f));
+                sirenBlue.SetColor("_EmissionColor", new Color(0.15f, 0.3f, 1f) * (phase ? 0.2f : 4f));
             }
         }
 

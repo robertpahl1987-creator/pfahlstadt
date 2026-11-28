@@ -27,7 +27,7 @@ namespace Pfahlstadt
             stTinyC = new GUIStyle(stTiny) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
             txGood = Tex(new Color(0.12f, 0.32f, 0.2f, 0.95f));
             txBad = Tex(new Color(0.36f, 0.14f, 0.12f, 0.95f));
-            txSea = Tex(new Color(0.08f, 0.32f, 0.45f, 1f));
+            txSea = Tex(new Color(0.13f, 0.14f, 0.17f, 1f));
             txSel = Tex(new Color(1f, 0.85f, 0.4f, 0.35f));
             const int S = 48;
             txDot = new Texture2D(S, S, TextureFormat.RGBA32, false) { hideFlags = HideFlags.DontSave };

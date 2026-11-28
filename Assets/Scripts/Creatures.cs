@@ -91,7 +91,7 @@ public class HumanLook
     public Color hatColor = Color.white, apronColor = Color.white;
     public bool female, beard, longSleeves = true, skirt, apron, boots;
     public int hairStyle;          // 0 kurz, 1 lang, 2 Dutt, 3 Glatze/Haarkranz, 4 Pferdeschwanz
-    public string hat = "";        // "", suedwester, cap, chef, scarf
+    public string hat = "";        // "", suedwester, cap, chef, scarf, fedora
     public float height = 1.75f;   // Körpergröße in Metern (vor dem Maßstab)
     public float build = 1f;       // Statur: 0.85 schlank … 1.2 kräftig
 
@@ -216,6 +216,12 @@ public class HumanFigure : MonoBehaviour
             case "cap":
                 Creatures.Ell(head, hc + new Vector3(0, 0.065f, 0), 0.092f, 0.06f, 0.104f, hatM);
                 Creatures.Part(head, PrimitiveType.Cube, hc + new Vector3(0, 0.05f, 0.12f), new Vector3(0.13f, 0.01f, 0.09f), hatM, new Vector3(-8, 0, 0));
+                break;
+            case "fedora":
+                Creatures.Part(head, PrimitiveType.Cylinder, hc + new Vector3(0, 0.072f, -0.005f), new Vector3(0.29f, 0.005f, 0.3f), hatM);
+                Creatures.Part(head, PrimitiveType.Cylinder, hc + new Vector3(0, 0.115f, -0.005f), new Vector3(0.19f, 0.045f, 0.2f), hatM);
+                Creatures.Part(head, PrimitiveType.Cylinder, hc + new Vector3(0, 0.085f, -0.005f), new Vector3(0.195f, 0.012f, 0.205f), Creatures.Mat(new Color(0.08f, 0.08f, 0.08f), 0.3f), default, false);
+                Creatures.Ell(head, hc + new Vector3(0, 0.16f, -0.005f), 0.08f, 0.012f, 0.085f, hatM, default, false);
                 break;
             case "chef":
                 Creatures.Part(head, PrimitiveType.Cylinder, hc + new Vector3(0, 0.12f, 0), new Vector3(0.19f, 0.06f, 0.2f), hatM);

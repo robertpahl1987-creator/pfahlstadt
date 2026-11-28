@@ -33,16 +33,16 @@ namespace Pfahlstadt
             if (Creatures.MatMaker == null) Creatures.MatMaker = (col, g) => MatLib.Lit(col, g);
             vis = new GameObject("Figur").transform;
             vis.SetParent(transform, false);
-            // Fischer und Siedlerinnen in Ölzeug, Strickpulli oder Arbeitsjacke
+            // Gangster in Anzügen, Damen in Kleidern
             var look = HumanLook.Random();
-            look.shirt = Random.value < 0.55f ? Coats[Random.Range(0, Coats.Length)] : Creatures.Hex(new[] { "#3d4a5c", "#6b5d4f", "#2f4a3a", "#7a2e2a", "#c8c2b4" }[Random.Range(0, 5)]);
-            look.pants = Creatures.Hex(new[] { "#2b3140", "#3a3328", "#4a4f57", "#2d3b2f" }[Random.Range(0, 4)]);
-            look.shoes = Creatures.Hex(new[] { "#1f1a16", "#2b2a28", "#3a2a1c" }[Random.Range(0, 3)]);
-            look.boots = Random.value < 0.7f;
+            string[] suits = { "#1e1f24", "#2b2d33", "#3a3f4a", "#4a3a2c", "#5a5a5e", "#2c3a4a", "#3d2a2a" };
+            look.shirt = Creatures.Hex(suits[Random.Range(0, suits.Length)]);
+            look.pants = look.female ? Creatures.Hex(new[] { "#6b1a2a", "#1e1f24", "#2c3a5a", "#5a4a3a" }[Random.Range(0, 4)]) : look.shirt;
+            if (look.female) { look.skirt = true; look.shirt = look.pants; }
+            look.shoes = Creatures.Hex(new[] { "#111111", "#2b1a12", "#3a2a1c" }[Random.Range(0, 3)]);
             float h = Random.value;
-            if (h < 0.4f) { look.hat = "suedwester"; look.hatColor = Creatures.Hex("#e6b422"); }
-            else if (h < 0.6f) { look.hat = "cap"; look.hatColor = Creatures.Hex(new[] { "#2a3550", "#5a3a2a", "#3d3d3d" }[Random.Range(0, 3)]); }
-            else if (h < 0.7f && look.female) { look.hat = "scarf"; look.hatColor = Creatures.Hex(new[] { "#8a2f3c", "#3f5f7a", "#c9a227" }[Random.Range(0, 3)]); }
+            if (!look.female && h < 0.55f) { look.hat = "fedora"; look.hatColor = Creatures.Hex(new[] { "#1a1a1c", "#3a3a3e", "#4a3a2a", "#2a2f3a" }[Random.Range(0, 4)]); }
+            else if (!look.female && h < 0.7f) { look.hat = "cap"; look.hatColor = Creatures.Hex(new[] { "#3d3d3d", "#4a3a2a", "#2a3550" }[Random.Range(0, 3)]); }
             figure = HumanFigure.Create(vis, look, look.height * 0.95f);
             speed = Random.Range(1.1f, 1.5f);
             phase = Random.value * 10f;
@@ -93,7 +93,7 @@ namespace Pfahlstadt
         void Update()
         {
             float dt = Time.deltaTime;
-            float deck = Colony.I.DeckHeight;
+            float deck = WorldView.Ground;
             var pos = transform.position;
             pos.y = deck;
 

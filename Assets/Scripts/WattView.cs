@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Pfahlstadt
 {
-    /// 3D-Darstellung im Watt: Sammelstellen, Sammler auf dem Weg, Schätze bei Ebbe, angespülte Hindernisse.
+    /// 3D-Darstellung in den Hinterhöfen: Beute-Stellen, Kuriere auf dem Weg, Funde, Hindernisse.
     /// Antippen wählt sie aus (Index: -1000-id Sammelstelle, -3000-id Schatz, -4000-id Hindernis).
     public class WattView : MonoBehaviour
     {
@@ -34,11 +34,7 @@ namespace Pfahlstadt
 
         static float GroundAt(Colony c, float x, float z)
         {
-            float r = Mathf.Sqrt(x * x + z * z), deck = c.DeckHeight, A = c.AreaRadius;
-            if (r < 9.5f) return deck;
-            if (r < A + 5) return deck - 0.9f;
-            if (r < A + 16) return Mathf.Lerp(deck - 0.9f, 0f, (r - (A + 5)) / 11f);
-            return 0f;
+            return WorldView.Ground;
         }
 
         static void Pickable(GameObject go, int index, Vector3 size, Vector3 center)
@@ -55,18 +51,21 @@ namespace Pfahlstadt
             var t = go.transform;
             switch (n.type)
             {
-                case 0:
-                    for (int k = 0; k < 6; k++) Visuals.Prim(PrimitiveType.Cylinder, t, new Vector3((k % 3 - 1) * 0.9f, 0.3f + (k / 3) * 0.5f, (k % 2) * 0.6f - 0.3f), new Vector3(0.45f, 1.6f, 0.45f), wood, new Vector3(0, k * 31, 90));
+                case 0:   // Geldkassetten: Tresor mit Geldsäcken
+                    Visuals.Prim(PrimitiveType.Cube, t, new Vector3(0, 0.7f, 0), new Vector3(1.2f, 1.4f, 1f), MatLib.Lit(new Color(0.2f, 0.22f, 0.24f), 0.6f, 0.7f));
+                    Visuals.Prim(PrimitiveType.Cylinder, t, new Vector3(0, 0.8f, 0.52f), new Vector3(0.45f, 0.04f, 0.45f), MatLib.Lit(City.Gold, 0.8f, 1f), new Vector3(90, 0, 0));
+                    for (int k = 0; k < 5; k++) Visuals.Prim(PrimitiveType.Sphere, t, new Vector3(-1.2f + (k % 3) * 0.6f, 0.3f + (k / 3) * 0.4f, 0.9f - (k % 2) * 0.5f), new Vector3(0.55f, 0.6f, 0.5f), MatLib.Lit(new Color(0.72f, 0.65f, 0.48f), 0.1f));
                     break;
-                case 1:
-                    for (int k = 0; k < 14; k++) { float a = k * 2.4f, d = 0.5f + (k % 4) * 0.45f; Visuals.Prim(PrimitiveType.Sphere, t, new Vector3(Mathf.Cos(a) * d, 0.12f, Mathf.Sin(a) * d), new Vector3(0.55f, 0.25f, 0.4f), mussel, new Vector3(0, k * 40, 0)); }
+                case 1:   // Lieferwagen mit Lebensmitteln
+                    City.Car(t, Vector3.zero, 30f, new Color(0.85f, 0.83f, 0.75f), false);
+                    for (int k = 0; k < 4; k++) Visuals.Prim(PrimitiveType.Cube, t, new Vector3(1.6f + (k % 2) * 0.6f, 0.25f + (k / 2) * 0.5f, -1.2f), new Vector3(0.5f, 0.45f, 0.5f), MatLib.Lit(new Color(0.6f, 0.45f, 0.28f), 0.1f), new Vector3(0, k * 20f, 0));
                     break;
-                case 2:
-                    Visuals.Prim(PrimitiveType.Cylinder, t, new Vector3(0, 0.05f, 0), new Vector3(3.6f, 0.05f, 2.8f), pond);
-                    for (int k = 0; k < 5; k++) Visuals.Prim(PrimitiveType.Cylinder, t, new Vector3(Mathf.Cos(k) * 1.8f, 0.5f, Mathf.Sin(k) * 1.4f), new Vector3(0.1f, 0.5f, 0.1f), MatLib.Lit(Visuals.Reed));
+                case 2:   // Benzinkanister und Fässer
+                    for (int k = 0; k < 3; k++) Visuals.Prim(PrimitiveType.Cylinder, t, new Vector3(-0.9f + k * 0.9f, 0.6f, -0.5f), new Vector3(0.75f, 0.6f, 0.75f), MatLib.Lit(new Color(0.25f, 0.35f, 0.5f), 0.5f, 0.5f));
+                    for (int k = 0; k < 5; k++) Visuals.Prim(PrimitiveType.Cube, t, new Vector3(-1f + k * 0.5f, 0.3f, 0.7f), new Vector3(0.35f, 0.6f, 0.2f), MatLib.Lit(new Color(0.8f, 0.12f, 0.1f), 0.5f, 0.3f), new Vector3(0, k * 11f, 0));
                     break;
-                default:
-                    for (int k = 0; k < 5; k++) Visuals.Prim(PrimitiveType.Cube, t, new Vector3((k - 2) * 0.6f, 0.25f + (k % 2) * 0.25f, (k % 3 - 1) * 0.5f), new Vector3(0.9f, 0.4f, 0.6f), scrap, new Vector3(k * 13, k * 47, k * 9));
+                default:  // Waffenkisten
+                    for (int k = 0; k < 6; k++) Visuals.Prim(PrimitiveType.Cube, t, new Vector3((k % 3 - 1) * 1.05f, 0.35f + (k / 3) * 0.7f, (k % 2) * 0.3f), new Vector3(1f, 0.65f, 0.6f), MatLib.Lit(new Color(0.28f, 0.33f, 0.2f), 0.15f), new Vector3(0, k * 7f, 0));
                     break;
             }
             Pickable(go, -1000 - n.id, new Vector3(5, 3, 5), new Vector3(0, 1, 0));
@@ -78,8 +77,9 @@ namespace Pfahlstadt
             var go = new GameObject("Schatz " + s.id);
             go.transform.SetParent(root, false);
             var t = go.transform;
-            Visuals.Prim(PrimitiveType.Cube, t, new Vector3(0, 0.35f, 0), new Vector3(1.2f, 0.7f, 0.8f), chest);
-            Visuals.Prim(PrimitiveType.Cube, t, new Vector3(0, 0.75f, 0), new Vector3(1.25f, 0.15f, 0.85f), gold);
+            // Koffer mit Goldbarren
+            Visuals.Prim(PrimitiveType.Cube, t, new Vector3(0, 0.25f, 0), new Vector3(1.2f, 0.5f, 0.8f), chest);
+            for (int k = 0; k < 3; k++) Visuals.Prim(PrimitiveType.Cube, t, new Vector3(-0.3f + k * 0.3f, 0.6f, 0), new Vector3(0.25f, 0.15f, 0.5f), gold);
             Visuals.Prim(PrimitiveType.Sphere, t, new Vector3(0, 1.4f, 0), Vector3.one * 0.45f, glow);
             Pickable(go, -3000 - s.id, new Vector3(5, 4, 5), new Vector3(0, 1, 0));
             return go;
@@ -92,20 +92,27 @@ namespace Pfahlstadt
             var t = new GameObject("Form").transform; t.SetParent(go.transform, false);
             switch (s.kind)
             {
-                case 0:
-                    for (int k = 0; k < 5; k++) Visuals.Prim(PrimitiveType.Cylinder, t, new Vector3((k - 2) * 0.55f, 0.25f + (k % 2) * 0.35f, (k % 3 - 1) * 0.4f), new Vector3(0.28f, 1.3f - (k % 3) * 0.25f, 0.28f), wood, new Vector3(0, k * 37, 90));
+                case 0:   // Müllberg
+                    for (int k = 0; k < 7; k++) Visuals.Prim(PrimitiveType.Sphere, t, new Vector3(Mathf.Cos(k * 1.7f) * 0.9f, 0.35f + (k % 3) * 0.2f, Mathf.Sin(k * 1.3f) * 0.8f), new Vector3(0.8f, 0.7f, 0.75f), MatLib.Lit(new Color(0.08f, 0.08f, 0.09f), 0.6f));
+                    Visuals.Prim(PrimitiveType.Cylinder, t, new Vector3(1.4f, 0.55f, -0.6f), new Vector3(0.7f, 0.55f, 0.7f), MatLib.Lit(new Color(0.4f, 0.42f, 0.4f), 0.4f, 0.6f));
                     break;
-                case 1:
-                    Visuals.Prim(PrimitiveType.Capsule, t, new Vector3(0, 0.4f, 0), new Vector3(2.2f, 3.2f, 1.6f), hull, new Vector3(90, 0, 25));
-                    Visuals.Prim(PrimitiveType.Cylinder, t, new Vector3(0.3f, 1.8f, 0), new Vector3(0.15f, 1.6f, 0.15f), wood, new Vector3(0, 0, 30));
+                case 1:   // Autowrack
+                    var car = City.Car(t, new Vector3(0, 0.1f, 0), 0f, new Color(0.45f, 0.25f, 0.15f), false);
+                    car.localRotation = Quaternion.Euler(0, 0, 12);
                     break;
-                case 2:
-                    for (int k = 0; k < 6; k++) Visuals.Prim(PrimitiveType.Sphere, t, new Vector3(Mathf.Cos(k) * 0.9f, 0.35f + (k % 3) * 0.25f, Mathf.Sin(k * 1.3f) * 0.8f), new Vector3(0.9f, 0.7f, 0.9f), tang);
+                case 2:   // Bauschutt
+                    for (int k = 0; k < 7; k++) Visuals.Prim(PrimitiveType.Cube, t, new Vector3((k % 3 - 1) * 0.7f, 0.25f + (k / 3) * 0.3f, (k % 2) * 0.6f - 0.3f), new Vector3(0.8f, 0.45f, 0.6f), rock, new Vector3(k * 13, k * 41, k * 7));
                     break;
-                default:
-                    Visuals.Prim(PrimitiveType.Sphere, t, new Vector3(0, 0.6f, 0), new Vector3(2.2f, 1.5f, 1.8f), rock);
-                    Visuals.Prim(PrimitiveType.Sphere, t, new Vector3(1.1f, 0.4f, 0.6f), new Vector3(1.2f, 0.9f, 1.1f), rock);
-                    Visuals.Prim(PrimitiveType.Sphere, t, new Vector3(-0.9f, 0.3f, -0.5f), new Vector3(1f, 0.7f, 0.9f), rock);
+                default:  // Polizeiabsperrung
+                    for (int k = 0; k < 2; k++)
+                    {
+                        float z = -0.8f + k * 1.6f;
+                        Visuals.Prim(PrimitiveType.Cube, t, new Vector3(0, 0.9f, z), new Vector3(2.6f, 0.3f, 0.08f), MatLib.Lit(Color.white, 0.3f));
+                        for (int q = 0; q < 3; q++) Visuals.Prim(PrimitiveType.Cube, t, new Vector3(-0.85f + q * 0.85f, 0.9f, z + 0.045f), new Vector3(0.35f, 0.3f, 0.02f), MatLib.Lit(new Color(0.85f, 0.1f, 0.1f), 0.3f), new Vector3(0, 0, 30));
+                        Visuals.Prim(PrimitiveType.Cube, t, new Vector3(-1.1f, 0.45f, z), new Vector3(0.1f, 0.9f, 0.1f), MatLib.Lit(City.Iron));
+                        Visuals.Prim(PrimitiveType.Cube, t, new Vector3(1.1f, 0.45f, z), new Vector3(0.1f, 0.9f, 0.1f), MatLib.Lit(City.Iron));
+                    }
+                    for (int k = 0; k < 2; k++) Visuals.MeshObj(Visuals.Cone, t, new Vector3(-1.6f + k * 3.2f, 0.35f, 0), new Vector3(0.45f, 0.7f, 0.45f), MatLib.Lit(new Color(1f, 0.45f, 0.1f), 0.3f));
                     break;
             }
             go.transform.rotation = Quaternion.Euler(0, s.rot, 0);
@@ -119,11 +126,12 @@ namespace Pfahlstadt
             t.SetParent(root, false);
             if (Creatures.MatMaker == null) Creatures.MatMaker = (col, g) => MatLib.Lit(col, g);
             var look = HumanLook.Random();
-            look.shirt = Creatures.Hex(new[] { "#e6b422", "#c8642a", "#3f5f7a", "#5d6b45" }[Random.Range(0, 4)]);
-            look.boots = true; look.hat = Random.value < 0.5f ? "suedwester" : ""; look.hatColor = Creatures.Hex("#e6b422");
+            look.shirt = Creatures.Hex(new[] { "#2b2d33", "#4a3a2c", "#3a3f4a", "#5a4a3a" }[Random.Range(0, 4)]);
+            look.pants = Creatures.Hex("#25262b"); look.longSleeves = true;
+            look.hat = Random.value < 0.6f ? "cap" : "fedora"; look.hatColor = Creatures.Hex(new[] { "#2a2a2c", "#4a3a2a" }[Random.Range(0, 2)]);
             HumanFigure.Create(t, look, look.height * 0.95f);
-            // Kiepe (Rückentrage) für die Ladung
-            Visuals.Prim(PrimitiveType.Cylinder, t, new Vector3(0, 1.15f, -0.28f), new Vector3(0.38f, 0.22f, 0.3f), basket);
+            // Sack für die Beute über der Schulter
+            Visuals.Prim(PrimitiveType.Sphere, t, new Vector3(0.12f, 1.35f, -0.25f), new Vector3(0.45f, 0.55f, 0.35f), basket);
             return t;
         }
 

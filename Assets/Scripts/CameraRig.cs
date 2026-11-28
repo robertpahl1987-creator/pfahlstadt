@@ -36,7 +36,7 @@ namespace Pfahlstadt
 
         void LateUpdate()
         {
-            if (Colony.I != null) Target.y = Colony.I.DeckHeight;
+            Target.y = WorldView.Ground;
             Place();
             HandleTouch();
             HandleMouse();
