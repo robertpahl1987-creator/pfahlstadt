@@ -69,7 +69,7 @@ namespace Pfahlstadt
         void OpenPanel(string key)
         {
             panel = key; scrollY = 0; Selected = -1; menu = false; confirmKey = null;
-            tab = key == "troops" ? "train" : key == "rewards" ? "daily" : key == "city" ? "tech" : key == "ally" ? "main" : key == "admin" ? "msg" : key == "set" ? "game" : "";
+            tab = key == "troops" ? "train" : key == "rewards" ? "daily" : key == "city" ? "mafia" : key == "ally" ? "main" : key == "admin" ? "msg" : key == "set" ? "game" : "";
             if (key == "map") { mapTerr = -1; mapBot = -1; mapSel = null; }
             OnTab();
             System.Array.Clear(form, 0, 5);
@@ -91,8 +91,8 @@ namespace Pfahlstadt
                 : panel == "set" ? new[] { new[] { "game", "Spiel" }, new[] { "gfx", "Grafik" }, new[] { "acc", "Konto" }, new[] { "help", "Hilfe" } }
                 : panel == "admin" ? new[] { new[] { "msg", "Nachricht" }, new[] { "codes", "Codes" }, new[] { "players", "Spieler" }, new[] { "av", "Bilder" } }
                 : panel == "rewards" ? new[] { new[] { "daily", "Täglich" }, new[] { "quest", "Aufgaben" }, new[] { "pass", "Pass" }, new[] { "vip", "VIP" }, new[] { "items", "Lager" }, new[] { "ach", "Erfolge" } }
-                : panel == "city" ? (on ? new[] { new[] { "tech", "Forschung" }, new[] { "yard", "Autos" }, new[] { "trade", "Hehler" }, new[] { "queue", "Schlange" }, new[] { "rank", "Rang" }, new[] { "season", "Saison" } }
-                    : new[] { new[] { "tech", "Forschung" }, new[] { "yard", "Autos" }, new[] { "trade", "Hehler" }, new[] { "queue", "Schlange" }, new[] { "season", "Saison" } })
+                : panel == "city" ? (on ? new[] { new[] { "mafia", "Unterwelt" }, new[] { "tech", "Forschung" }, new[] { "yard", "Autos" }, new[] { "trade", "Hehler" }, new[] { "queue", "Schlange" }, new[] { "rank", "Rang" }, new[] { "season", "Saison" } }
+                    : new[] { new[] { "mafia", "Unterwelt" }, new[] { "tech", "Forschung" }, new[] { "yard", "Autos" }, new[] { "trade", "Hehler" }, new[] { "queue", "Schlange" }, new[] { "season", "Saison" } })
                 : new string[0][];
             if (tabs.Length > 0)
             {
@@ -126,7 +126,7 @@ namespace Pfahlstadt
                     else if (tab == "vip") y = VipTab(c, y); else if (tab == "items") y = ItemsTab(c, y); else y = AchTab(c, y);
                     break;
                 case "city":
-                    if (tab == "tech") y = TechTab(c, y); else if (tab == "yard") y = YardTab(c, y); else if (tab == "trade") y = TradeTab(c, y);
+                    if (tab == "mafia") y = MafiaTab(c, y); else if (tab == "tech") y = TechTab(c, y); else if (tab == "yard") y = YardTab(c, y); else if (tab == "trade") y = TradeTab(c, y);
                     else if (tab == "queue") y = QueueTab(c, y); else if (tab == "rank") y = RankTab(c, y); else y = SeasonTab(c, y);
                     break;
                 case "map": y = on ? MapDetailsOnline(c, y) : MapDetails(c, y); break;

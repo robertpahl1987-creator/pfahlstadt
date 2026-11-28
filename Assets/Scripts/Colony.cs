@@ -122,6 +122,7 @@ namespace Pfahlstadt
             UpdatePopulation(dt);
             UpdateExpedition(dt);
             TickExtra(dt, false);
+            MafiaTick(dt);
         }
 
         void UpdateWater()
@@ -138,7 +139,7 @@ namespace Pfahlstadt
             }
             float ev = OnlineStorm != null ? OnlineStorm() : 0f;
             if (ev > 0f) surge = Mathf.Max(surge, Mathf.Min(1f, ev / 15f) * (3.2f + 0.4f * Mathf.Sin(Time.time * 1.3f)));
-            WaterLevel = 1.4f + 1.6f * TideSin + surge;
+            WaterLevel = 1.4f + 1.6f * TideSin + surge - (Bribed ? BribeDrop : 0f);
         }
         /// vom Online-Teil gesetzt: Gezeitenphase nach Serverzeit, Sekunden Rest eines Sturmflut-Ereignisses
         public static Func<float> OnlinePhase, OnlineStorm;
@@ -176,7 +177,8 @@ namespace Pfahlstadt
                 float f = 1f;
                 if (d.Type == BType.Muschelzucht) f = 1f - 0.5f * tide;          // Ebbe gut
                 if (d.Type == BType.Wracktaucher) f = 1f + 0.5f * tide;          // Flut gut
-                if (d.Type == BType.Regenfaenger && Storm && !offline) f = 2.5f;  // Sturm = viel Regen
+                if (d.Type == BType.Regenfaenger && Storm && !offline) f = 2.5f;  // Großrazzia = alle tanken
+                if (!offline) f *= DayNightMul(d.Type);
                 rate[d.Produces] += d.RateAt(p.level) * eff * flood * f;
             }
             float kitchen = 1f + Mathf.Min(0.6f, 0.06f * Levels(BType.Kueche));
@@ -434,6 +436,7 @@ namespace Pfahlstadt
                 try { S2 = JsonUtility.FromJson<SaveData2>(json2); }
                 catch (Exception) { S2 = null; }
             }
+            EnsureMafia();
             if (S == null || S.plots == null || S.plots.Length != PlotCount || S.version < 2 || S.res == null || S.res.Length != 4)
                 NewGame();
             else
@@ -452,6 +455,7 @@ namespace Pfahlstadt
             S.lastSaveUtc = DateTime.UtcNow.Ticks;
             PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(S));
             if (S2 != null) PlayerPrefs.SetString(SaveKey2, JsonUtility.ToJson(S2));
+            SaveMafia();
             PlayerPrefs.Save();
         }
 
@@ -474,6 +478,7 @@ namespace Pfahlstadt
             string keepName = S2 != null ? S2.playerName : "";
             S2 = new SaveData2();
             S2.playerName = keepName;
+            ResetMafia();
             EnsureExtra();
             Log.Clear();
             Msg("Willkommen in der Unterwelt! Bau das Haus des Bosses aus, bevor die große Razzia kommt.");
