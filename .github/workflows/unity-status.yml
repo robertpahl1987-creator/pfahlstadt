@@ -31,6 +31,6 @@ jobs:
             if gzip -t log.txt 2>/dev/null; then mv log.txt log.gz; gunzip -c log.gz > log.txt; fi
             if ! grep -qa . log.txt || file log.txt | grep -qi "data"; then curl -sSL --compressed -H "Authorization: $H" "$base/buildtargets/$target/builds/$n/log?compact=false" -o log.txt || true; fi
             echo "Protokoll: $(wc -l < log.txt) Zeilen"
-            grep -naE "error CS[0-9]+|warning CS0(103|246|117)|Exception|Error building|BUILD FAILED|Scripts have compiler errors" log.txt | sed -E 's#https?://[^ ]+#<link>#g' | head -80 || true
+            grep -naiE "error|exception|failed" log.txt | grep -av "AssemblyUpdater\|ignored in IL_" | sed -E 's#https?://[^ ]+#<link>#g' | cut -c1-300 | head -60 || true
             if [ "$st" = "failure" ]; then echo "--- Ende des Protokolls ---"; tail -n 40 log.txt | sed -E 's#https?://[^ ]+#<link>#g'; fi
           done
