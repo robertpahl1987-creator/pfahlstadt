@@ -130,7 +130,6 @@ namespace Pfahlstadt
         // ---------- Glücksrad (täglich gratis, ohne Einsatz) ----------
         public static readonly string[] WheelNames = { "300 Bargeld", "200 Essen", "200 Benzin", "60 Waffen", "1 Beschleuniger 5 Min.", "1 Beschleuniger 15 Min.", "2 Abzeichen", "Jackpot: 1000 Bargeld" };
         static readonly float[] WheelW = { 22, 18, 18, 14, 12, 8, 6, 2 };
-        string Today => DateTime.Now.ToString("yyyy-MM-dd");
         public int WheelLeft { get { if (S3.wheelDay != Today) return 1 + (Levels(BType.Wachstube) >= 5 ? 1 : 0); return Mathf.Max(0, 1 + (Levels(BType.Wachstube) >= 5 ? 1 : 0) - S3.wheelSpins); } }
         public int SpinWheel()
         {
